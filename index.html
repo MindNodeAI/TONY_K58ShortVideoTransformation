@@ -1,0 +1,2470 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 短影音工業化與教育轉型 — 互動式白皮書</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f8f7f2;
+      color: #102624;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1efe6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c5dbd8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94b8b4;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f8f7f2] text-[#102624] selection:bg-[#d9f99d] selection:text-[#102624]">
+
+  <!-- ================= 1. 會員登入閘門 (Auth Gate) ================= -->
+  <div id="auth-gate" class="min-h-screen bg-[#f8f7f2] flex flex-col items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-[#e5e3d8] overflow-hidden">
+      <!-- 頂部品牌區 -->
+      <div class="bg-[#0e2321] text-white px-6 py-7 text-center border-b border-[#1d3b38]">
+        <img src="https://firebasestorage.googleapis.com/v0/b/k16-tony-ai-wisdom-platform.firebasestorage.app/o/assets%2F6av64EOvvqQNAIoXqcPfHC5BBeF3%2F1785039560457_1.png?alt=media&token=19b27497-4101-4436-bc80-b299741b7984"
+             alt="TONY Studio LOGO"
+             class="h-12 mx-auto mb-3 object-contain rounded-lg bg-white/10 p-1"
+             onerror="this.style.display='none'" />
+        <h1 class="text-lg font-black tracking-tight text-white">AI 短影音工業化與教育轉型</h1>
+        <p class="text-[11px] text-[#d9f99d] font-semibold mt-1">TONY Studio · 專屬會員研讀與 SaaS 學習平台</p>
+      </div>
+
+      <!-- 頁籤切換 -->
+      <div class="grid grid-cols-2 border-b border-[#e5e3d8] bg-[#f8f7f2] text-xs font-bold">
+        <button type="button" id="tab-login" class="py-3.5 text-[#102624] border-b-2 border-[#102624] bg-white transition">會員登入</button>
+        <button type="button" id="tab-register" class="py-3.5 text-[#4a6360] hover:text-[#102624] transition">免費註冊會員</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- 訊息提示區 -->
+        <div id="auth-message" class="hidden text-xs font-semibold px-3.5 py-2.5 rounded-xl border leading-relaxed"></div>
+
+        <!-- 登入表單 -->
+        <form id="login-form" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-[#3b524f] mb-1">電子信箱 (Email)</label>
+            <input type="email" id="login-email" required placeholder="your@email.com"
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] text-sm focus:outline-none focus:border-[#102624]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#3b524f] mb-1">密碼</label>
+            <div class="relative">
+              <input type="password" id="login-password" required placeholder="請輸入密碼"
+                     class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] text-sm focus:outline-none focus:border-[#102624]" />
+              <button type="button" onclick="togglePasswordVisibility('login-password', this)"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a6360] hover:text-[#102624]" title="顯示/隱藏密碼">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" id="btn-forgot-password" class="text-[11px] font-bold text-emerald-800 hover:underline">
+              忘記密碼？
+            </button>
+          </div>
+          <button type="submit" id="btn-login-submit"
+                  class="w-full py-3 rounded-xl bg-[#102624] text-[#d9f99d] font-extrabold text-sm hover:bg-[#1a3c39] transition shadow-md">
+            立即登入平台
+          </button>
+        </form>
+
+        <!-- 註冊表單 -->
+        <form id="register-form" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-[#3b524f] mb-1">身份選擇</label>
+            <select id="reg-identity" required
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] text-sm font-medium focus:outline-none focus:border-[#102624]">
+              <option value="TONY老師學員">TONY老師學員</option>
+              <option value="非學員(一般訪客)">非學員(一般訪客)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#3b524f] mb-1">真實姓名</label>
+            <input type="text" id="reg-name" required placeholder="請輸入您的真實姓名"
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] text-sm focus:outline-none focus:border-[#102624]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#3b524f] mb-1">電子信箱 (Email)</label>
+            <input type="email" id="reg-email" required placeholder="your@email.com"
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] text-sm focus:outline-none focus:border-[#102624]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#3b524f] mb-1">設定密碼（至少 6 碼）</label>
+            <div class="relative">
+              <input type="password" id="reg-password" required minlength="6" placeholder="請設定密碼"
+                     class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] text-sm focus:outline-none focus:border-[#102624]" />
+              <button type="button" onclick="togglePasswordVisibility('reg-password', this)"
+                      class="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a6360] hover:text-[#102624]" title="顯示/隱藏密碼">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <!-- 溫馨提醒 -->
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+            <strong>溫馨提醒：</strong>註冊確認信有時會跑到「垃圾郵件匣」，請記得前往確認唷！
+          </div>
+          <button type="submit" id="btn-register-submit"
+                  class="w-full py-3 rounded-xl bg-[#102624] text-[#d9f99d] font-extrabold text-sm hover:bg-[#1a3c39] transition shadow-md">
+            建立帳號並發送驗證信
+          </button>
+        </form>
+
+        <!-- 分隔線 -->
+        <div class="flex items-center gap-3 text-[11px] text-[#4a6360] py-1">
+          <div class="flex-1 h-px bg-[#e5e3d8]"></div>
+          <span>或使用快速登入</span>
+          <div class="flex-1 h-px bg-[#e5e3d8]"></div>
+        </div>
+
+        <!-- Google 登入 -->
+        <button type="button" id="btn-google-login"
+                class="w-full py-2.5 rounded-xl bg-white border border-[#d6d3c4] text-[#102624] font-bold text-xs hover:bg-[#f1efe6] transition flex items-center justify-center gap-2 shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          <span>使用 Google 帳號登入</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="mt-6 text-[11px] text-[#4a6360] text-center">
+      © 2020 TonyStudio. 本學習平台由 TONY 楊文澤資深AI科技顧問設計. All Rights Reserved.
+    </p>
+  </div>
+
+  <!-- ================= 2. 主程式區塊（登入且驗證成功後顯示） ================= -->
+  <div id="main-app-content" class="hidden">
+
+  <!-- ================= 頂部導覽列 ================= -->
+  <header class="sticky top-0 z-40 bg-[#f8f7f2]/90 backdrop-blur-md border-b border-[#e5e3d8]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+        <img src="https://firebasestorage.googleapis.com/v0/b/k16-tony-ai-wisdom-platform.firebasestorage.app/o/assets%2F6av64EOvvqQNAIoXqcPfHC5BBeF3%2F1785039560457_1.png?alt=media&token=19b27497-4101-4436-bc80-b299741b7984"
+             alt="LOGO"
+             class="h-9 w-auto object-contain rounded-lg bg-[#102624] p-1 shadow-sm"
+             onerror="this.style.display='none'" />
+        <div class="hidden sm:block leading-tight">
+          <div class="font-bold text-sm tracking-tight">AI 短影音工業化與教育轉型</div>
+          <div class="text-[11px] text-[#4a6360] flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            硬核重構版 v2.0 · SaaS 會員版
+          </div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-[#2c4744]">
+        <a href="#sec-evolution" class="hover:text-[#102624] transition">三代演進</a>
+        <a href="#sec-protocol" class="hover:text-[#102624] transition">交接協定與指令</a>
+        <a href="#sec-human-ai" class="hover:text-[#102624] transition">人機層級</a>
+        <a href="#sec-diagnosis" class="hover:text-[#102624] transition">品管工作台</a>
+        <a href="#sec-curriculum" class="hover:text-[#102624] transition">18週課綱</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-open-admin" class="hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#d9f99d] text-[#102624] hover:bg-[#bef264] transition shadow-sm border border-[#a3e635]">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          <span>進入管理後台</span>
+        </button>
+        <button id="btn-open-key" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#fef3c7] border-[#f59e0b]/40 text-[#92400e] hover:bg-[#fde68a]">
+          <i data-lucide="key" class="w-3.5 h-3.5"></i>
+          <span id="key-status-text">設定 API Key</span>
+        </button>
+        <button id="btn-open-chat-top" class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#102624] text-white hover:bg-[#1a3c39] transition shadow-sm">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#d9f99d]"></i>
+          <span>AI 助教</span>
+        </button>
+        <button id="btn-logout" class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-[#d6d3c4] text-[#4a6360] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">登出</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= Hero 區塊 ================= -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-14 lg:pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e8ede8] border border-[#d1dcd1] text-[#1a3c39] text-xs font-bold tracking-wider uppercase">
+          <span>CORE THESIS · 白皮書硬核重構版 v2.0</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-[50px] font-black tracking-tight leading-[1.15] text-[#102624]">
+          告別「AI 抽卡」，<br />
+          走向 <span class="relative inline-block">
+            <span class="relative z-10">Skill 規格驅動</span>
+            <span class="absolute bottom-1 left-0 w-full h-3.5 bg-[#d9f99d] -z-0 rounded-sm"></span>
+          </span>
+          <br />
+          的自動化製片時代。
+        </h1>
+
+        <p class="text-base sm:text-lg text-[#3b524f] leading-relaxed max-w-2xl">
+          本白皮書提出一套可落地的短影音工業化架構：以
+          <strong class="text-[#102624] font-semibold">Skill 定義交接規範（JSON/Markdown）</strong>，
+          以 <strong class="text-[#102624] font-semibold">FFmpeg 執行確定性的剪輯與合成</strong>，
+          把原本 80% 浪費在重複操作與抽卡的時間釋放出來，讓創作者與學生專注於真正不可取代的
+          <strong class="text-[#102624] font-semibold">敘事結構、情緒節奏與商業洞察</strong>。
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs text-[#4a6360]">
+          <span class="px-2.5 py-1 rounded bg-white border border-[#e5e3d8] font-medium">主軸方法論：TONY 楊文澤老師</span>
+          <span class="px-2.5 py-1 rounded bg-white border border-[#e5e3d8] font-medium">架構重構：四大硬核支柱</span>
+          <span class="px-2.5 py-1 rounded bg-white border border-[#e5e3d8] font-medium">適用：大學授課 / 企業培訓</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a href="#sec-evolution" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-[#102624] text-white font-semibold text-sm hover:bg-[#1a3c39] transition shadow-md">
+            <i data-lucide="book-open" class="w-4 h-4 text-[#d9f99d]"></i>
+            <span>從三代演進開始讀</span>
+          </a>
+          <a href="#sec-protocol" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-[#1a433e] text-[#d9f99d] font-semibold text-sm hover:bg-[#23544e] transition shadow-sm">
+            <i data-lucide="terminal" class="w-4 h-4"></i>
+            <span>看交接 Schema 與指令</span>
+          </a>
+          <a href="#sec-curriculum" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-[#d6d3c4] text-[#102624] font-semibold text-sm hover:bg-[#f1efe6] transition">
+            <i data-lucide="clock" class="w-4 h-4 text-[#4a6360]"></i>
+            <span>18 週課綱</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 右側深色研讀進度卡片 -->
+      <div class="lg:col-span-5">
+        <div class="bg-[#0e2321] text-white rounded-3xl p-6 shadow-xl border border-[#1d3b38]">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <div class="text-[11px] font-bold tracking-widest text-[#94b8b4] uppercase">
+                FOUR HARDCORE PILLARS
+              </div>
+              <h2 class="text-lg font-bold text-white mt-0.5">白皮書重構架構導覽</h2>
+            </div>
+            <span id="progress-badge" class="px-3 py-1 rounded-full bg-[#d9f99d] text-[#102624] text-xs font-extrabold">
+              1/6 已讀
+            </span>
+          </div>
+          <div id="unit-progress-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 支柱一：三代演進 ================= -->
+  <section id="sec-evolution" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-[#e5e3d8]">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <div class="text-xs font-bold tracking-wider text-emerald-800 uppercase">PILLAR 01 · PARADIGM SHIFT</div>
+        <h2 class="text-3xl font-black text-[#102624] mt-1">破除迷思：短影音生產的三代演進對比</h2>
+      </div>
+      <button onclick="toggleUnitComplete('sec-evolution')" id="btn-complete-sec-evolution" class="self-start md:self-auto px-4 py-2 rounded-full text-xs font-bold border transition bg-[#d9f99d] border-[#a3e635] text-[#102624]">
+        ✓ 已完成本支柱研讀
+      </button>
+    </div>
+
+    <!-- AI 導讀語音區塊：sec-evolution -->
+    <div id="audio-guide-sec-evolution" class="mb-6"></div>
+
+    <div class="bg-white rounded-3xl border border-[#e5e3d8] shadow-sm overflow-hidden mb-8">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-[#0e2321] text-white">
+              <th class="py-4 px-5 font-bold w-40">比較維度</th>
+              <th class="py-4 px-5 font-semibold text-[#c5dbd8]">第一代：傳統手動剪輯</th>
+              <th class="py-4 px-5 font-semibold text-amber-200">第二代：無規範 AI 抽卡</th>
+              <th class="py-4 px-5 font-bold text-[#d9f99d] bg-[#15312e]">第三代：Skill 規格 + FFmpeg 管線</th>
+            </tr>
+          </thead>
+          <tbody id="evolution-matrix-body" class="divide-y divide-[#e5e3d8]"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mb-4 flex items-center gap-2">
+      <span class="px-2.5 py-1 rounded-md bg-[#102624] text-[#d9f99d] text-[11px] font-mono font-bold">延伸釐清</span>
+      <h3 class="text-base sm:text-lg font-bold text-[#102624]">導入第三代管線後，還需要剪映 / Premiere 嗎？（工具分工與情境判斷）</h3>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-[#e5e3d8] shadow-sm">
+        <h3 class="text-lg font-bold text-[#102624] mb-1">1. 工具強項雷達圖：FFmpeg vs. 視覺化軟體</h3>
+        <p class="text-xs text-[#4a6360] mb-4 leading-relaxed">
+          這張圖要表達的是<strong>「互補而非取代」</strong>：<strong>FFmpeg</strong> 負責批次、可重現、串接 AI 的確定性處理；<strong>視覺化剪輯軟體</strong> 則負責創意試剪、畫面微調與直覺審美。
+        </p>
+        <div class="relative h-[300px] w-full">
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-[#e5e3d8] shadow-sm">
+        <h3 class="text-base font-bold text-[#102624] mb-1 flex items-center gap-2">
+          <i data-lucide="help-circle" class="w-4 h-4 text-emerald-700"></i>
+          2. 隨堂情境測驗：你會怎麼選工具？
+        </h3>
+        <p class="text-xs text-[#4a6360] mb-3 leading-relaxed">
+          搭配左側雷達圖使用，檢驗學員能否正確判斷該交給 <strong>FFmpeg 自動化</strong> 還是 <strong>視覺化手動剪輯</strong>。
+        </p>
+        <div id="quiz-container" class="space-y-3.5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 支柱二：硬核技術區 ================= -->
+  <section id="sec-protocol" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-[#e5e3d8]">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <div class="text-xs font-bold tracking-wider text-emerald-800 uppercase">PILLAR 02 · TECHNICAL PROTOCOL & FFMPEG RECIPES</div>
+        <h2 class="text-3xl font-black text-[#102624] mt-1">硬核技術規範：三 Skill 交接協定與實戰指令</h2>
+      </div>
+      <button onclick="toggleUnitComplete('sec-protocol')" id="btn-complete-sec-protocol" class="self-start md:self-auto px-4 py-2 rounded-full text-xs font-bold border transition bg-white border-[#d6d3c4] text-[#3b524f] hover:bg-[#f1efe6]">
+        標記本支柱完成
+      </button>
+    </div>
+
+    <!-- AI 導讀語音區塊：sec-protocol -->
+    <div id="audio-guide-sec-protocol" class="mb-6"></div>
+
+    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#e5e3d8] shadow-sm mb-8">
+      <div class="flex items-center gap-2 text-sm font-bold text-[#102624] mb-4">
+        <i data-lucide="help-circle" class="w-4 h-4 text-emerald-700"></i>
+        <span>這兩塊要怎麼配合使用？（課堂與實戰三步驟）</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-2xl bg-[#f8f7f2] border border-[#e5e3d8] flex flex-col gap-1.5">
+          <span class="inline-block w-fit px-2 py-0.5 rounded bg-[#102624] text-[#d9f99d] text-[10px] font-mono font-bold">STEP 01 · 腳本與分鏡輸出</span>
+          <h3 class="text-sm font-bold text-[#102624]">複製左邊 JSON 當「交接範本」</h3>
+          <p class="text-xs text-[#3b524f] leading-relaxed">
+            在 AI 對話中貼上左側的 JSON 結構，要求「腳本 Skill」與「分鏡 Skill」<strong>嚴格照這個欄位輸出</strong>，取代模糊的純文字段落。
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#f8f7f2] border border-[#e5e3d8] flex flex-col gap-1.5">
+          <span class="inline-block w-fit px-2 py-0.5 rounded bg-[#102624] text-[#d9f99d] text-[10px] font-mono font-bold">STEP 02 · 交給合成工具執行</span>
+          <h3 class="text-sm font-bold text-[#102624]">複製右邊指令在終端機執行</h3>
+          <p class="text-xs text-[#3b524f] leading-relaxed">
+            將素材檔名（如 <code>input.mp4</code>、<code>scene01.png</code>）與 <code>subs.srt</code> 放入同一資料夾，貼上右側對應指令即可批次合成。
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#f8f7f2] border border-[#e5e3d8] flex flex-col gap-1.5">
+          <span class="inline-block w-fit px-2 py-0.5 rounded bg-[#102624] text-[#d9f99d] text-[10px] font-mono font-bold">STEP 03 · 進階自動化（M17）</span>
+          <h3 class="text-sm font-bold text-[#102624]">不懂指令也能讓 AI 代勞</h3>
+          <p class="text-xs text-[#3b524f] leading-relaxed">
+            若使用具備工具執行權限的 AI（如 M17 工作流），只需把 JSON 與素材路徑交給它，AI 就會<strong>自動改寫 FFmpeg 參數並執行輸出</strong>。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-6 flex flex-col">
+        <div class="bg-[#0e2321] text-white rounded-3xl p-6 shadow-md flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="code-2" class="w-4 h-4 text-[#d9f99d]"></i>
+              <span class="text-sm font-bold">三 Skill 標準資料交接協定 (JSON Schema)</span>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#1a3c39] text-[#d9f99d]">M17 Input Spec</span>
+          </div>
+          <p class="text-xs text-[#94b8b4] mb-4 leading-relaxed">
+            真正可工業化的關鍵，在於「腳本 Skill」與「分鏡 Skill」必須輸出結構化欄位，讓後端合成引擎能精準解析每一鏡的時間碼、效果與字幕樣式。
+          </p>
+          <pre id="schema-code-block" class="bg-[#071413] text-[#d9f99d] p-4 rounded-2xl text-[11px] sm:text-xs font-mono overflow-x-auto leading-relaxed border border-[#1d3b38] flex-1"></pre>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 space-y-4">
+        <div class="flex items-center gap-2 text-sm font-bold text-[#102624]">
+          <i data-lucide="terminal" class="w-4 h-4 text-emerald-700"></i>
+          <span>可立即複製執行的 FFmpeg 自動化合成配方</span>
+        </div>
+        <div id="ffmpeg-snippets-container" class="space-y-4"></div>
+      </div>
+    </div>
+
+    <!-- 新增：工業化 ROI 算帳與課堂風險備援 (Fallback) -->
+    <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-[#e5e3d8] shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="calculator" class="w-4 h-4 text-emerald-700"></i>
+            <h3 class="text-base font-bold text-[#102624]">工業化算帳：製作一支 60 秒短影音的成本與時間估算</h3>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-[#e8ede8] text-[#102624] text-[10px] font-bold">情境推估模型</span>
+        </div>
+        <p class="text-xs text-[#4a6360] mb-4">以下為典型 60 秒教學/知識型短影音的投入對比（不含腳本構思時間），說明為何規格化管線具備規模優勢。</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b-2 border-[#102624] text-[#102624]">
+                <th class="py-2.5 pr-3 font-bold">製作模式</th>
+                <th class="py-2.5 pr-3 font-bold">單支耗時</th>
+                <th class="py-2.5 pr-3 font-bold">直接成本</th>
+                <th class="py-2.5 font-bold">改版成本（換字幕/比例）</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#f1efe6]">
+              <tr>
+                <td class="py-3 pr-3 font-semibold text-[#4a6360]">傳統手動剪輯</td>
+                <td class="py-3 pr-3 text-[#2c4744]">3–5 小時</td>
+                <td class="py-3 pr-3 text-[#2c4744]">人力為主</td>
+                <td class="py-3 text-rose-700 font-medium">高（需重拉時間軸）</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-3 font-semibold text-amber-800">無規範 AI 抽卡</td>
+                <td class="py-3 pr-3 text-[#2c4744]">1.5–3 小時</td>
+                <td class="py-3 pr-3 text-[#2c4744]">高（大量廢片額度）</td>
+                <td class="py-3 text-amber-700 font-medium">極高（重抽難復刻）</td>
+              </tr>
+              <tr class="bg-[#d9f99d]/25">
+                <td class="py-3 pr-3 font-extrabold text-[#102624]">Skill 規格 + FFmpeg</td>
+                <td class="py-3 pr-3 font-bold text-[#102624]">20–45 分鐘</td>
+                <td class="py-3 pr-3 font-bold text-emerald-800">低（按需呼叫 API）</td>
+                <td class="py-3 font-bold text-emerald-800">極低（改 JSON 重跑）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-[#0e2321] text-white rounded-3xl p-6 shadow-md border border-[#1d3b38]">
+        <div class="flex items-center gap-2 mb-3">
+          <i data-lucide="shield-alert" class="w-4 h-4 text-[#d9f99d]"></i>
+          <h3 class="text-base font-bold">課堂與產線的風險備援（Fallback）</h3>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-[#15312e] border border-[#214743]">
+            <div class="font-bold text-[#d9f99d] mb-0.5">1. 生片 API 掛掉 / 額度耗盡</div>
+            <p class="text-[#c5dbd8] leading-relaxed">立即降級為「靜態分鏡圖 + FFmpeg Ken Burns 微運鏡」，或啟用教師課前準備的授權備用素材包，確保教學不中斷。</p>
+          </div>
+          <div class="p-3 rounded-xl bg-[#15312e] border border-[#214743]">
+            <div class="font-bold text-[#d9f99d] mb-0.5">2. 角色不一致 / 畫面幻覺崩壞</div>
+            <p class="text-[#c5dbd8] leading-relaxed">不硬抽卡。改以「固定參考圖 + 局部特寫鏡頭」遮蔽瑕疵，並在後製透過時間碼診斷表直接裁除異常片段。</p>
+          </div>
+          <div class="p-3 rounded-xl bg-[#15312e] border border-[#214743]">
+            <div class="font-bold text-[#d9f99d] mb-0.5">3. 終端機 / 字型環境失敗</div>
+            <p class="text-[#c5dbd8] leading-relaxed">若現場電腦無法即時重新渲染，仍可要求學員標記問題時間碼、撰寫修正指令理由，完整保留「導演判斷力」的教學目標。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 人機協作層級 ================= -->
+  <section id="sec-human-ai" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-[#e5e3d8]">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <div class="text-xs font-bold tracking-wider text-emerald-800 uppercase">ARCHITECTURE · PROMPT VS. SKILL VS. AGENT</div>
+        <h2 class="text-3xl font-black text-[#102624] mt-1">人機協作層級：別把「串了幾個工具」誤當成 Agent</h2>
+      </div>
+      <button onclick="toggleUnitComplete('sec-human-ai')" id="btn-complete-sec-human-ai" class="self-start md:self-auto px-4 py-2 rounded-full text-xs font-bold border transition bg-white border-[#d6d3c4] text-[#3b524f] hover:bg-[#f1efe6]">
+        標記本單元完成
+      </button>
+    </div>
+
+    <!-- AI 導讀語音區塊：sec-human-ai -->
+    <div id="audio-guide-sec-human-ai" class="mb-6"></div>
+
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#e5e3d8] shadow-sm">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div id="role-buttons-container" class="md:col-span-4 space-y-2.5"></div>
+        <div id="role-detail-container" class="md:col-span-8 bg-[#f8f7f2] rounded-2xl p-6 border border-[#e5e3d8] flex flex-col justify-center">
+          <div class="text-center text-[#4a6360] py-8">
+            <i data-lucide="layers" class="w-10 h-10 mx-auto mb-3 opacity-30"></i>
+            <p class="text-sm font-medium">點擊左側任一層級卡片，檢視其工程本質、實戰範例、自主性邊界與常見誤區。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 支柱三：影片時間碼診斷工作台 ================= -->
+  <section id="sec-diagnosis" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-[#e5e3d8]">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <div class="text-xs font-bold tracking-wider text-emerald-800 uppercase">PILLAR 03 · HUMAN DIRECTOR & QUALITY CONTROL</div>
+        <h2 class="text-3xl font-black text-[#102624] mt-1">人類導演的不可取代層：影片時間碼診斷工作台</h2>
+      </div>
+      <button onclick="toggleUnitComplete('sec-diagnosis')" id="btn-complete-sec-diagnosis" class="self-start md:self-auto px-4 py-2 rounded-full text-xs font-bold border transition bg-white border-[#d6d3c4] text-[#3b524f] hover:bg-[#f1efe6]">
+        標記本支柱完成
+      </button>
+    </div>
+
+    <!-- AI 導讀語音區塊：sec-diagnosis -->
+    <div id="audio-guide-sec-diagnosis" class="mb-6"></div>
+
+    <div class="bg-[#0e2321] text-white rounded-3xl p-6 mb-8 shadow-md border border-[#1d3b38]">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="video" class="w-5 h-5 text-[#d9f99d]"></i>
+          <div>
+            <h3 class="text-sm font-bold">上傳影片進行即時審片與時間碼標記</h3>
+            <p class="text-[11px] text-[#94b8b4]">純瀏覽器本地端預覽（MP4 / MOV / WebM），檔案不會上傳至外部伺服器</p>
+          </div>
+        </div>
+        <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#d9f99d] text-[#102624] text-xs font-extrabold hover:bg-[#bef264] transition shrink-0">
+          <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          <span id="upload-btn-text">選擇本地影片上傳</span>
+          <input type="file" id="video-upload-input" accept="video/*" class="hidden" />
+        </label>
+      </div>
+
+      <div id="video-empty-state" class="border-2 border-dashed border-[#2c5450] rounded-2xl py-10 px-4 text-center bg-[#091817]">
+        <i data-lucide="film" class="w-8 h-8 text-[#94b8b4] mx-auto mb-2 opacity-60"></i>
+        <p class="text-xs text-[#c5dbd8] font-medium mb-1">尚未載入影片，點擊右上角「選擇本地影片上傳」即可開始真實審片。</p>
+        <p class="text-[11px] text-[#6d918d]">上傳後可邊看邊抓取時間碼，並透過 Gemini AI 進行單幀或全片自動掃描。</p>
+      </div>
+
+      <div id="video-player-area" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8 bg-black rounded-2xl overflow-hidden border border-[#244a46]">
+          <video id="diag-video" controls class="w-full max-h-[380px] object-contain"></video>
+        </div>
+        <div class="lg:col-span-4 bg-[#15312e] rounded-2xl p-4 border border-[#214743] space-y-3">
+          <div class="text-xs text-[#94b8b4] truncate">目前檔案：<span id="video-filename" class="text-white font-semibold"></span></div>
+          <div class="bg-[#071413] rounded-xl p-3 text-center border border-[#214743]">
+            <div class="text-[10px] text-[#94b8b4] uppercase tracking-wider mb-1">當前播放時間碼</div>
+            <div id="current-time-display" class="text-2xl font-mono font-black text-[#d9f99d]">00:00</div>
+          </div>
+          <button type="button" id="btn-capture-time" class="w-full py-2.5 rounded-xl bg-[#d9f99d] text-[#102624] text-xs font-extrabold hover:bg-[#bef264] transition flex items-center justify-center gap-1.5">
+            <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
+            <span>一鍵抓取當前時間碼</span>
+          </button>
+          <button type="button" id="btn-ai-autoscan" class="w-full py-2.5 rounded-xl bg-emerald-500 text-[#071413] text-xs font-extrabold hover:bg-emerald-400 transition flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>AI 全片自動偵測並加入表格</span>
+          </button>
+          <button type="button" id="btn-ai-single" class="w-full py-2.5 rounded-xl bg-[#1f4d48] text-[#d9f99d] border border-[#d9f99d]/40 text-xs font-extrabold hover:bg-[#27615b] transition flex items-center justify-center gap-1.5">
+            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+            <span>僅診斷當前單一畫面</span>
+          </button>
+          <p id="ai-diag-status" class="hidden text-[11px] leading-relaxed px-2 py-1.5 rounded-lg bg-black/30 text-amber-200"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-[#e5e3d8] shadow-sm">
+        <h3 class="text-base font-bold text-[#102624] mb-4">新增時間碼問題紀錄（課堂驗收練習）</h3>
+        <form id="timecode-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#3b524f] mb-1">時間碼（如 00:18）</label>
+            <input type="text" id="input-tc-code" placeholder="00:18" class="w-full px-3.5 py-2 rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] text-sm font-mono focus:outline-none focus:border-[#102624]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#3b524f] mb-1">發現問題（幻覺、字幕、節奏或音訊）</label>
+            <input type="text" id="input-tc-issue" placeholder="例如：旁白與畫面切換不同步" class="w-full px-3.5 py-2 rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] text-sm focus:outline-none focus:border-[#102624]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#3b524f] mb-1">建議修正方案</label>
+            <input type="text" id="input-tc-action" placeholder="例如：將第 3 鏡提前 0.5 秒切入" class="w-full px-3.5 py-2 rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] text-sm focus:outline-none focus:border-[#102624]" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#102624] text-white font-bold text-sm hover:bg-[#1a3c39] transition">
+            + 加入診斷紀錄表
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-[#e5e3d8] shadow-sm overflow-x-auto">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h3 id="logs-count-title" class="text-base font-bold text-[#102624]">目前檢視清單（0 筆）</h3>
+          <button type="button" id="btn-export-word" disabled class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#102624] text-[#d9f99d] text-xs font-bold hover:bg-[#1a3c39] transition disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>匯出 Word 檔 (.doc)</span>
+          </button>
+        </div>
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-[#e5e3d8] text-[#4a6360]">
+              <th class="py-2.5 pr-4 font-bold">時間碼（點擊跳轉）</th>
+              <th class="py-2.5 pr-4 font-bold">問題描述</th>
+              <th class="py-2.5 font-bold">修正處置</th>
+            </tr>
+          </thead>
+          <tbody id="timecode-logs-body" class="divide-y divide-[#f1efe6]">
+            <tr>
+              <td colspan="3" class="py-10 text-center text-[#4a6360]">
+                <div class="font-medium mb-1">目前尚無診斷紀錄</div>
+                <div class="text-[11px] opacity-80">請先上傳本地影片，系統將依據影片實際長度進行 AI 偵測與時間碼標記。</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 支柱四：三小時工作坊與 18 週課綱 ================= -->
+  <section id="sec-curriculum" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-[#e5e3d8]">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <div class="text-xs font-bold tracking-wider text-emerald-800 uppercase">PILLAR 04 · EDUCATION & 18-WEEK ROADMAP</div>
+        <h2 class="text-3xl font-black text-[#102624] mt-1">教育轉型：三小時工作坊與 18 週規格化課綱</h2>
+      </div>
+      <button onclick="toggleUnitComplete('sec-curriculum')" id="btn-complete-sec-curriculum" class="self-start md:self-auto px-4 py-2 rounded-full text-xs font-bold border transition bg-white border-[#d6d3c4] text-[#3b524f] hover:bg-[#f1efe6]">
+        標記本支柱完成
+      </button>
+    </div>
+
+    <!-- AI 導讀語音區塊：sec-curriculum -->
+    <div id="audio-guide-sec-curriculum" class="mb-6"></div>
+
+    <div class="bg-white rounded-3xl p-6 border border-[#e5e3d8] shadow-sm mb-8">
+      <h3 class="text-lg font-bold text-[#102624] mb-1">三小時課堂（180 分鐘）任務時間分配</h3>
+      <p class="text-xs text-[#4a6360] mb-4">
+        從受眾簡報、Skill 協作、M17 合成到時間碼修正與同儕回饋的完整閉環（滑鼠移至長條圖可檢視主題與交付物）。
+      </p>
+      <div class="relative h-[260px] w-full mb-6">
+        <canvas id="workshopChart"></canvas>
+      </div>
+      <div id="workshop-cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 border border-[#e5e3d8] shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h3 class="text-lg font-bold text-[#102624]">18 週課程能力階梯</h3>
+          <p class="text-xs text-[#4a6360]">由左至右呈現四階段「能力躍遷階梯」，點擊階梯或標籤可篩選下方對應週次</p>
+        </div>
+        <div id="phase-filter-buttons" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="stairs-container" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-7 pt-2 pb-4 border-b border-[#e5e3d8]"></div>
+
+      <div id="weeks-grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- ================= 評量權重、權利授權與參考資料 ================= -->
+  <section id="sec-assessment" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-[#e5e3d8]">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <div class="text-xs font-bold tracking-wider text-emerald-800 uppercase">ASSESSMENT, LEGAL & REFERENCES</div>
+        <h2 class="text-3xl font-black text-[#102624] mt-1">評量權重設計與文獻來源</h2>
+      </div>
+      <button onclick="toggleUnitComplete('sec-assessment')" id="btn-complete-sec-assessment" class="self-start md:self-auto px-4 py-2 rounded-full text-xs font-bold border transition bg-white border-[#d6d3c4] text-[#3b524f] hover:bg-[#f1efe6]">
+        標記本單元完成
+      </button>
+    </div>
+
+    <!-- AI 導讀語音區塊：sec-assessment -->
+    <div id="audio-guide-sec-assessment" class="mb-6"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+      <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-[#e5e3d8] shadow-sm flex flex-col">
+        <h3 class="text-lg font-bold text-[#102624] mb-1">課堂評量建議權重</h3>
+        <p class="text-xs text-[#4a6360] mb-3 leading-relaxed">
+          核心主張：<strong class="text-[#102624]">超過 65% 評量「人的判斷與修正」</strong>，而非單純比拼 AI 生成畫質。
+        </p>
+        <div class="relative h-[260px] w-full flex items-center justify-center">
+          <canvas id="assessmentChart"></canvas>
+          <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+            <span class="text-[10px] font-bold text-[#4a6360] uppercase">總計</span>
+            <span class="text-lg font-black text-[#102624]">100%</span>
+          </div>
+        </div>
+        <div id="assessment-legend" class="grid grid-cols-2 gap-1.5 mt-3 pt-3 border-t border-[#f1efe6]"></div>
+      </div>
+
+      <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-[#e5e3d8] shadow-sm">
+        <h3 class="text-lg font-bold text-[#102624] mb-4">評量項目與可觀察證據</h3>
+        <div id="assessment-list" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- 新增：無 AI 獨立剪點盲測題與版權倫理檢核表 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+      <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-[#e5e3d8] shadow-sm">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded bg-[#102624] text-[#d9f99d] text-[10px] font-mono font-bold">可直接用於考試</span>
+          <h3 class="text-base font-bold text-[#102624]">無 AI 獨立剪點盲測題（15 分鐘實作）</h3>
+        </div>
+        <p class="text-xs text-[#4a6360] mb-4 leading-relaxed">
+          為避免學生過度依賴工具導致「移除 AI 後能力下降」，建議每學期至少實施一次無 AI 短測：發放同一段 60 秒原始毛片，要求學生獨立完成以下三題。
+        </p>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3.5 rounded-xl bg-[#f8f7f2] border border-[#e5e3d8]">
+            <div class="font-bold text-[#102624] mb-1">題目一：標記「黃金前 3 秒」留存鉤子</div>
+            <p class="text-[#3b524f]">請從毛片中挑出最適合作為開場的 1 個句子或畫面，並用兩句話解釋它如何抓住目標受眾。</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#f8f7f2] border border-[#e5e3d8]">
+            <div class="font-bold text-[#102624] mb-1">題目二：找出 3 個「必須剪除」的冗餘時間碼</div>
+            <p class="text-[#3b524f]">標註精確秒數（如 00:14–00:17），說明剪除原因（重複語意、氣口過長、節奏拖沓或畫面無資訊量）。</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#f8f7f2] border border-[#e5e3d8]">
+            <div class="font-bold text-[#102624] mb-1">題目三：聲畫不同步處置</div>
+            <p class="text-[#3b524f]">若旁白提及關鍵數據但畫面仍在帶人物空鏡，請寫出你會選擇哪一種 B-roll 或字卡來補救。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-[#e5e3d8] shadow-sm">
+        <div class="flex items-center gap-2 mb-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i>
+          <h3 class="text-base font-bold text-[#102624]">AI 倫理、授權與發布前檢核表</h3>
+        </div>
+        <p class="text-xs text-[#4a6360] mb-4 leading-relaxed">
+          開源不代表無條件商用，生成式素材也不等同真實紀錄。所有學生作品在公開展示或企業上架前，皆須逐項勾選確認。
+        </p>
+        <div class="space-y-2 text-xs">
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#f8f7f2] border border-[#e5e3d8] cursor-pointer hover:bg-[#e8ede8]/60 transition">
+            <input type="checkbox" class="mt-0.5 accent-[#102624] w-4 h-4 shrink-0" />
+            <span class="text-[#2c4744]"><strong class="text-[#102624]">生成標示透明：</strong>涉及歷史、新聞或在地文化時，已明確標註「AI 生成 / 情境重現」，不混淆為真實紀錄。</span>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#f8f7f2] border border-[#e5e3d8] cursor-pointer hover:bg-[#e8ede8]/60 transition">
+            <input type="checkbox" class="mt-0.5 accent-[#102624] w-4 h-4 shrink-0" />
+            <span class="text-[#2c4744]"><strong class="text-[#102624]">人物與聲音授權：</strong>使用之肖像、克隆語音、背景音樂與字型皆已確認具備合法授權或符合教學合理使用範圍。</span>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#f8f7f2] border border-[#e5e3d8] cursor-pointer hover:bg-[#e8ede8]/60 transition">
+            <input type="checkbox" class="mt-0.5 accent-[#102624] w-4 h-4 shrink-0" />
+            <span class="text-[#2c4744]"><strong class="text-[#102624]">FFmpeg / 套件授權分離：</strong>已區分 FFmpeg（LGPL/GPL 義務）與 M17 套件之原創使用條件，未將 API Key 嵌入共用檔案。</span>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#f8f7f2] border border-[#e5e3d8] cursor-pointer hover:bg-[#e8ede8]/60 transition">
+            <input type="checkbox" class="mt-0.5 accent-[#102624] w-4 h-4 shrink-0" />
+            <span class="text-[#2c4744]"><strong class="text-[#102624]">事實查核完成：</strong>AI 腳本中出現的所有數據、年份、法規與專有名詞，皆已完成人工交叉驗證並附來源。</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 border border-[#e5e3d8] shadow-sm">
+      <h3 class="text-base font-bold text-[#102624] mb-4">參考資料與文獻出處</h3>
+      <div id="references-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+    </div>
+  </section>
+
+  <!-- ================= 平台創作者 TONY 顧問簡介 ================= -->
+  <section id="sec-creator" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-[#e5e3d8]">
+    <div class="bg-white rounded-3xl p-6 sm:p-10 border border-[#e5e3d8] shadow-sm">
+      <div class="text-xs font-bold tracking-wider text-emerald-800 uppercase mb-6">ABOUT THE CREATOR · 平台創作者簡介</div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- 左側頭像與抬頭 -->
+        <div class="lg:col-span-4 text-center lg:text-left">
+          <img src="https://firebasestorage.googleapis.com/v0/b/k16-tony-ai-wisdom-platform.firebasestorage.app/o/assets%2F6av64EOvvqQNAIoXqcPfHC5BBeF3%2F1787580326393_ChatGPT%20Image%202026%E5%B9%B46%E6%9C%8819%E6%97%A5%20%E4%B8%8A%E5%8D%8811_16_14.png?alt=media&token=3c85de41-f36f-46e5-a97a-7bc7eb83a027"
+               alt="TONY 楊文澤 老師"
+               class="w-44 h-44 rounded-3xl object-cover mx-auto lg:mx-0 shadow-lg border-4 border-[#d9f99d] mb-4" />
+          <h2 class="text-2xl font-black text-[#102624]">TONY 楊文澤 老師</h2>
+          <div class="mt-2 space-y-1 text-xs font-semibold text-emerald-800">
+            <div>資深數位行銷科技顧問</div>
+            <div>生成式 AI 創作者</div>
+            <div>創業導師</div>
+          </div>
+        </div>
+
+        <!-- 右側經歷 -->
+        <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs leading-relaxed text-[#2c4744]">
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-[#f8f7f2] border border-[#e5e3d8]">
+              <h3 class="text-sm font-bold text-[#102624] mb-2">現職 Current</h3>
+              <ul class="space-y-1">
+                <li>▪ 龍華科大 數位行銷講師</li>
+                <li>▪ 智策慧 品牌行銷科技顧問</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#f8f7f2] border border-[#e5e3d8]">
+              <h3 class="text-sm font-bold text-[#102624] mb-2">經歷 Experience</h3>
+              <ul class="space-y-1">
+                <li>▪ 脈動心聯股份有限公司 創辦人暨執行長</li>
+                <li>- 宏碁集團建碁 AOPEN 整合營銷處處長 / 全球品牌行銷總監 / 企業發言人</li>
+                <li>- 台灣數位看板多媒體聯盟 (DSMA) 副會長</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#f8f7f2] border border-[#e5e3d8]">
+              <h3 class="text-sm font-bold text-[#102624] mb-2">學歷 Education</h3>
+              <ul class="space-y-1">
+                <li>- 台大 EMBA 商學組</li>
+                <li>- 美國 Arizona State University 互動多媒體設計</li>
+                <li>▪ 北科大 工業設計</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#f8f7f2] border border-[#e5e3d8]">
+            <h3 class="text-sm font-bold text-[#102624] mb-2">專家授課經歷</h3>
+            <ul class="space-y-1.5">
+              <li>▪ CPC 生產力中心 經營管理顧問師班 / 中小企業成長創價能量 講師</li>
+              <li>- 台大 EMBA / 長榮 EMBA / 北科大 / 政大 / 世新 業師</li>
+              <li>- 2021 MarTech 行銷科技行銷長認證班 講師</li>
+              <li>- 2021/2024/2025 T大使與產業尖兵 講師</li>
+              <li>- 2025-2026 新光人壽 AI 工具應用/AI指導員 企業內訓講師</li>
+              <li>- 2026 英業達 流程改造與AI協作 企業內訓講師</li>
+              <li>- 2026 聯經數位/阿聰師/六角國際 AI商業應用 企業內訓講師</li>
+              <li>- 2026 國軍軍官管理課程 培訓講師</li>
+              <li>- 2026 公寓大廈管理商業同業公會 AI產業應用 企業講師</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 頁尾 ================= -->
+  <footer class="bg-[#0e2321] text-[#94b8b4] py-8 mt-12 border-t border-[#1d3b38]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>© 2020 TonyStudio. 本學習平台由 TONY 楊文澤資深AI科技顧問設計. All Rights Reserved.</div>
+      <div>Human Insight, AI Amplified.</div>
+    </div>
+  </footer>
+
+  <!-- ================= 管理者後台 Modal (Admin Dashboard) ================= -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-6xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-[#e5e3d8] overflow-hidden">
+      <div class="bg-[#0e2321] text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="shield" class="w-5 h-5 text-[#d9f99d]"></i>
+          <div>
+            <h2 class="text-base font-black">專屬管理者後台 (Admin Dashboard)</h2>
+            <p class="text-[11px] text-[#94b8b4]">系統創作者：mindnodeai@gmail.com（最高權限不可刪除與降級）</p>
+          </div>
+        </div>
+        <button id="btn-close-admin" class="p-1.5 rounded-lg hover:bg-[#1a3c39]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex-1 space-y-6">
+        <!-- 工具列：CSV 匯出 + AI 分析報告 (Word) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-[#f8f7f2] p-4 rounded-2xl border border-[#e5e3d8]">
+          <div class="lg:col-span-5 flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-export-csv" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#102624] text-[#d9f99d] text-xs font-extrabold hover:bg-[#1a3c39] transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>匯出 CSV 會員名單</span>
+            </button>
+            <button type="button" id="btn-refresh-users" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#d6d3c4] text-[#102624] text-xs font-bold hover:bg-[#e8ede8] transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>重新整理</span>
+            </button>
+          </div>
+          <div class="lg:col-span-7 flex flex-wrap items-center gap-2 justify-start lg:justify-end">
+            <span class="text-xs font-bold text-[#102624]">AI 分析起訖：</span>
+            <input type="date" id="report-start-date" class="px-2.5 py-1.5 rounded-lg bg-white border border-[#d6d3c4] text-xs" />
+            <span class="text-xs text-[#4a6360]">至</span>
+            <input type="date" id="report-end-date" class="px-2.5 py-1.5 rounded-lg bg-white border border-[#d6d3c4] text-xs" />
+            <button type="button" id="btn-generate-ai-report" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700 transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>產出 AI 分析報告 (Word)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-status-msg" class="hidden text-xs font-semibold px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200"></div>
+
+        <!-- 會員名單表格 -->
+        <div class="overflow-x-auto border border-[#e5e3d8] rounded-2xl">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-[#102624] text-white">
+                <th class="py-3 px-4 font-bold">真實姓名</th>
+                <th class="py-3 px-4 font-bold">信箱</th>
+                <th class="py-3 px-4 font-bold">身份</th>
+                <th class="py-3 px-4 font-bold">權限</th>
+                <th class="py-3 px-4 font-bold">登入次數</th>
+                <th class="py-3 px-4 font-bold">註冊時間</th>
+                <th class="py-3 px-4 font-bold text-center">管理操作</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody" class="divide-y divide-[#e5e3d8] bg-white">
+              <tr><td colspan="7" class="py-8 text-center text-[#4a6360]">載入會員資料中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 會員歷史紀錄 Modal -->
+  <div id="history-modal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[#e5e3d8]">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="history-modal-title" class="text-base font-bold text-[#102624]">會員登入歷史紀錄</h3>
+        <button onclick="document.getElementById('history-modal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-[#f1efe6]">
+          <i data-lucide="x" class="w-5 h-5 text-[#4a6360]"></i>
+        </button>
+      </div>
+      <div id="history-modal-body" class="max-h-72 overflow-y-auto space-y-2 text-xs text-[#2c4744]"></div>
+    </div>
+  </div>
+
+  <!-- ================= API Key 設定 Modal ================= -->
+  <div id="key-modal" class="hidden fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#e5e3d8]">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2 font-bold text-[#102624]">
+          <i data-lucide="key" class="w-5 h-5 text-emerald-700"></i>
+          <span>設定 Gemini API Key</span>
+        </div>
+        <button type="button" id="btn-close-key" class="p-1 rounded-lg hover:bg-[#f1efe6]">
+          <i data-lucide="x" class="w-5 h-5 text-[#4a6360]"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-[#3b524f] leading-relaxed mb-4">
+        為了保護帳號安全，本網站不內建金鑰。輸入您自己的 <strong>Google Gemini API Key</strong> 後，即可啟用右下角 AI 助教與影片 AI 診斷功能。
+      </p>
+
+      <input
+        type="password"
+        id="api-key-input"
+        placeholder="AIzaSy..."
+        class="w-full px-3.5 py-2.5 rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] text-sm font-mono mb-4 focus:outline-none focus:border-[#102624]"
+      />
+
+      <div class="p-3.5 rounded-xl bg-[#f8f7f2] border border-[#e5e3d8] text-xs space-y-2 mb-5">
+        <div class="font-bold text-[#102624]">如何免費取得 API Key？</div>
+        <ol class="list-decimal list-inside space-y-1 text-[#3b524f]">
+          <li>前往 Google AI Studio 官方網站並登入 Google 帳號。</li>
+          <li>點擊左側「Get API key」→「Create API key」。</li>
+          <li>複製金鑰貼回上方欄位即可使用。</li>
+        </ol>
+        <a
+          href="https://aistudio.google.com/app/apikey"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-emerald-800 font-bold hover:underline mt-1"
+        >
+          <span>前往 Google AI Studio 下載 API Key</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          id="btn-clear-key"
+          class="px-4 py-2 rounded-xl text-xs font-bold text-[#4a6360] hover:bg-[#f1efe6]"
+        >
+          清除
+        </button>
+        <button
+          type="button"
+          id="btn-save-key"
+          class="px-5 py-2 rounded-xl bg-[#102624] text-white text-xs font-bold hover:bg-[#1a3c39]"
+        >
+          儲存並關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 懸浮 AI 助教按鈕 ================= -->
+  <button
+    type="button"
+    id="btn-open-chat-fab"
+    class="fixed bottom-5 right-5 z-40 flex items-center gap-3 pl-2 pr-4 py-2 rounded-full bg-[#0e2321] text-white shadow-xl border border-[#244a46] hover:bg-[#153330] transition group"
+  >
+    <div class="w-9 h-9 rounded-full bg-[#1a3c39] border border-[#d9f99d]/40 flex items-center justify-center text-[11px] font-black text-[#d9f99d]">
+      TONY
+    </div>
+    <div class="text-left leading-tight">
+      <div class="text-xs font-bold text-white">TONY 老師 AI 助理</div>
+      <div id="fab-status-text" class="text-[10px] text-[#94b8b4]">點擊設定 API 並諮詢</div>
+    </div>
+  </button>
+
+  <!-- ================= AI 助教對話視窗 ================= -->
+  <div id="chat-window" style="width: 390px; height: 500px; min-width: 300px; min-height: 360px; max-width: calc(100vw - 2rem); max-height: calc(100vh - 2rem);" class="hidden fixed bottom-5 right-5 z-50 bg-white rounded-3xl shadow-2xl border border-[#d6d3c4] flex flex-col overflow-hidden">
+    <!-- 左上角自由調整大小控制點 -->
+    <div id="chat-resize-handle"
+         title="拖曳此處自由調整對話框大小"
+         class="absolute top-0 left-0 w-7 h-7 z-20 cursor-nwse-resize flex items-start justify-start p-1.5 group">
+      <svg class="w-3.5 h-3.5 text-[#d9f99d]/70 group-hover:text-[#d9f99d] transition" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M2 10L10 2M2 14L14 2" />
+      </svg>
+    </div>
+
+    <div class="bg-[#0e2321] text-white pl-7 pr-3 py-3 flex items-center justify-between gap-2 select-none">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-full bg-[#1a3c39] flex items-center justify-center text-[10px] font-black text-[#d9f99d] shrink-0">
+          TONY
+        </div>
+        <div class="leading-tight min-w-0">
+          <div class="text-sm font-bold truncate">TONY 老師 AI 助理</div>
+          <div class="text-[10px] text-[#94b8b4] truncate">左上角可拖曳縮放</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <!-- 字型大中小切換 -->
+        <div class="flex items-center bg-[#15312e] rounded-lg p-0.5 border border-[#244a46] mr-1" title="切換對話字型大小">
+          <button type="button" onclick="setChatFontSize('sm')" id="chat-font-sm" class="px-1.5 py-0.5 rounded text-[10px] font-bold text-[#c5dbd8] hover:text-white transition">小</button>
+          <button type="button" onclick="setChatFontSize('md')" id="chat-font-md" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#d9f99d] text-[#102624] transition">中</button>
+          <button type="button" onclick="setChatFontSize('lg')" id="chat-font-lg" class="px-1.5 py-0.5 rounded text-[10px] font-bold text-[#c5dbd8] hover:text-white transition">大</button>
+        </div>
+        <button
+          type="button"
+          id="btn-chat-key"
+          class="p-1.5 rounded-lg hover:bg-[#1a3c39] text-[#d9f99d]"
+          title="設定 API Key"
+        >
+          <i data-lucide="key" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="btn-close-chat" class="p-1.5 rounded-lg hover:bg-[#1a3c39]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-[#f8f7f2] text-xs">
+      <div class="flex justify-start">
+        <div class="chat-bubble max-w-[85%] px-3.5 py-2.5 rounded-2xl leading-relaxed bg-white text-[#102624] border border-[#e5e3d8] rounded-bl-sm shadow-sm">
+          嗨！我是 TONY 老師《AI 短影音工業化與教育轉型》白皮書的 AI 助教。您可以詢問任何關於「三 Skill 交接協定」、「FFmpeg 自動化指令」或「18 週課綱」的問題。
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 bg-white border-t border-[#e5e3d8] flex items-center gap-2">
+      <input
+        type="text"
+        id="chat-input"
+        placeholder="詢問 JSON 交接、FFmpeg 或課綱..."
+        class="flex-1 px-3 py-2 rounded-xl bg-[#f8f7f2] border border-[#d6d3c4] text-xs focus:outline-none focus:border-[#102624]"
+      />
+      <button
+        type="button"
+        id="btn-send-chat"
+        class="p-2 rounded-xl bg-[#102624] text-[#d9f99d] hover:bg-[#1a3c39] disabled:opacity-50"
+      >
+        <i data-lucide="send" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+  </div> <!-- 結束 main-app-content -->
+
+  <!-- ================= 主程式邏輯 ================= -->
+  <script>
+    // ---------- 資料定義 ----------
+    const UNIT_PROGRESS_LIST = [
+      { id: 'sec-evolution', num: '01', title: '支柱一：三代製片演進與破除迷思', subtitle: '人工剪輯 vs. AI 抽卡 vs. Skill 規格化自動化管線' },
+      { id: 'sec-protocol', num: '02', title: '支柱二：三 Skill 交接協定與 FFmpeg 指令', subtitle: '標準化 JSON Schema × 真實 FFmpeg 自動化濾鏡範例' },
+      { id: 'sec-human-ai', num: '03', title: '人機協作層級：Prompt、Skill 與 Agent', subtitle: '為什麼只靠寫 Prompt 永遠無法實現穩定工業化？' },
+      { id: 'sec-diagnosis', num: '04', title: '支柱三：人類導演不可取代層與品管', subtitle: '黃金 3 秒鉤子、AI 幻覺防範與時間碼診斷工作台' },
+      { id: 'sec-curriculum', num: '05', title: '支柱四：教學轉型與 18 週能力階梯', subtitle: '3 小時工作坊時間配置 × 18 週規格化產出課綱' },
+      { id: 'sec-assessment', num: '06', title: '評量權重、授權界線與參考文獻', subtitle: 'AI 輔助作品評分規準 × 無 AI 獨立決策檢測' }
+    ];
+
+    const EVOLUTION_MATRIX = [
+      { dimension: '核心工作模式', gen1: '手動拖曳時間軸、逐幀裁切與對軌', gen2: '反覆輸入隨機 Prompt「抽卡」生片', gen3: 'Skill 規格書驅動 + FFmpeg 確定性合成', highlight: true },
+      { dimension: '結果可控性', gen1: '高（完全仰賴個人剪輯技術）', gen2: '極低（每次產出風格與角色漂移）', gen3: '極高（欄位、時間碼與規格明文化）', highlight: false },
+      { dimension: '批次與可重現性', gen1: '差（改一版需重新手動調整）', gen2: '極差（難以複製同樣的成功畫面）', gen3: '極佳（同一套腳本可批量輸出多版本）', highlight: true },
+      { dimension: '人類投入重心', gen1: '80% 重複操作 / 20% 創意決策', gen2: '70% 賭運氣抽卡 / 30% 拼湊補救', gen3: '20% 規格驗收 / 80% 敘事與情緒判斷', highlight: false }
+    ];
+
+    const SCHEMA_EXAMPLE = `{
+  "project_id": "EDU_SHORT_2026_01",
+  "target_ratio": "9:16",
+  "duration_target_sec": 45,
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "timecode": "00:00-00:05",
+      "hook_type": "反常識提問",
+      "voiceover": "你以為用 AI 做影片很快？其實 80% 的時間都浪費在抽卡！",
+      "visual_mode": "ai_image_ken_burns",
+      "ffmpeg_effect": "zoom_in_slow",
+      "subtitle_style": "high_contrast_yellow"
+    },
+    {
+      "scene_id": "S02",
+      "timecode": "00:05-00:15",
+      "voiceover": "真正的高手不拼運氣，而是用 Skill 寫好規格，交給 FFmpeg 自動合成。",
+      "visual_mode": "screen_recording",
+      "ffmpeg_effect": "crop_center_9_16",
+      "audio_ducking": "-14dB"
+    }
+  ]
+}`;
+
+    const FFMPEG_SNIPPETS = [
+      {
+        title: '1. 橫式轉 9:16 直式（智慧置中裁切）',
+        desc: '將 16:9 素材批次裁切為 Shorts/Reels 標準直式規格，不變形不留黑邊。',
+        code: 'ffmpeg -i input.mp4 -vf "crop=ih*9/16:ih,scale=1080:1920" -c:a copy output_9x16.mp4'
+      },
+      {
+        title: '2. 靜態分鏡微運鏡（Ken Burns 效果）',
+        desc: '對靜態分鏡圖施加緩慢放大運鏡，取代生硬的 PPT 靜止畫面。',
+        code: 'ffmpeg -loop 1 -i scene01.png -vf "zoompan=z=\'min(zoom+0.0015,1.2)\':d=150:s=1080x1920" -t 5 -pix_fmt yuv420p scene01.mp4'
+      },
+      {
+        title: '3. 硬字幕燒錄與背景音樂混音',
+        desc: '壓入高對比 SRT 字幕，並將背景音樂音量降至 15% 確保旁白清晰。',
+        code: 'ffmpeg -i video.mp4 -i bgm.mp3 -filter_complex "[1:a]volume=0.15[a1];[0:a][a1]amix=inputs=2:duration=first[aout]" -vf "subtitles=subs.srt:force_style=\'FontSize=22,PrimaryColour=&H00D9F99D\'" -map 0:v -map "[aout]" final.mp4'
+      }
+    ];
+
+    const QUIZ_SCENARIOS = [
+      { id: 1, question: '你需要將 50 支教學影片統一裁切為 9:16 直式、加上固定浮水印並壓入指定字型 SRT 字幕。', answer: 'FFmpeg', explanation: '規格固定、批次重複性極高，FFmpeg 腳本化處理是最快且結果完全可重現的方案。' },
+      { id: 2, question: '你正在剪輯一部品牌形象片，需要反覆拖曳鏡頭位置、微調呼吸感並比較三種配樂情緒。', answer: '視覺化剪輯', explanation: '涉及創作探索、節奏微調與人類主觀審美判斷，視覺化時間軸軟體能提供最直覺的回饋。' },
+      { id: 3, question: '利用自然語言請 AI 讀取 ffprobe 資訊，檢查缺檔後再決定是否重試轉檔與合併音軌。', answer: 'FFmpeg', explanation: '由 AI Agent 擔任協調者，底層依然由 FFmpeg/ffprobe 執行確定性的多媒體檢查與轉檔任務。' }
+    ];
+
+    const ROLE_MATCH_ITEMS = [
+      {
+        id: 'prompt', label: 'Prompt（提示詞）', badge: 'L1 · 單次指令層',
+        correct: '針對「單一次對話與單一任務」的具體要求，負責傳達當下的意圖與上下文。',
+        example: '「請把第 2 鏡縮短 1.5 秒，並保留原本的旁白句子完整，字幕字級放大 10%。」',
+        autonomy: '無狀態、無記憶、無自我修正能力。換一個對話視窗就必須重新交代。',
+        pitfall: '誤區：以為只要寫出一組「神級長 Prompt」就能穩定工業化量產。沒有規範交接與驗證機制，Prompt 依然高度依賴隨機性。',
+        whenToUse: '適合創意發想、局部微調、單次修訂與快速試錯。'
+      },
+      {
+        id: 'skill', label: 'Skill（技能規範）', badge: 'L2 · 標準協定層',
+        correct: '可重用、可版本控制的任務指引、輸入輸出 Schema、品質限制與驗收規格（如 M17）。',
+        example: 'M17 規格書明確規定：必須先檢查素材是否齊全、字幕是否符合安全框、音軌是否降噪混音，再輸出 1080×1920 的 MP4。',
+        autonomy: '靜態規範文件，本身「不會自己執行」；它必須被人類、程式腳本或 AI 模型讀取並遵循。',
+        pitfall: '誤區：把 Skill 當成軟體或外掛程式。Skill 的真正價值在於「把資深導演的腦內經驗明文化」，讓任何人與 AI 都能按同一套標準交付。',
+        whenToUse: '適合團隊協作、跨專案複製成功經驗、建立課堂作業的統一交付標準。'
+      },
+      {
+        id: 'workflow', label: '固定工作流程（Workflow）', badge: 'L3 · 確定性編排層',
+        correct: '依預先定義的階段順序與交接條件執行（A 完成 → 驗證 → 交給 B），路徑完全寫死且可預期。',
+        example: '腳本 Skill 產出 JSON → 分鏡 Skill 生成對應圖像 → 交給 M17 呼叫 FFmpeg 批次合成與壓入字幕。',
+        autonomy: '低自主性、高可控性。執行順序由人類設計的管線（Pipeline）決定，不會自行跳關或發明新步驟。',
+        pitfall: '誤區：最常見的誤解就是「串了 3 個 Skill 就說自己做了 AI Agent」。其實只要路徑是固定的，它依然屬於固定工作流程。',
+        whenToUse: '適合規格高度固定、步驟明確、需要低錯誤率與可重現性的商業量產。'
+      },
+      {
+        id: 'agent', label: 'Agent（自主代理人）', badge: 'L4 · 動態決策層',
+        correct: '模型根據最終目標與工具回傳的「真實狀態」，在允許權限內動態選擇下一步行動、處理例外並決定是否重試。',
+        example: '呼叫 ffprobe 發現片長超標 4 秒、或第 3 鏡缺檔時，Agent 主動決定要裁切、回報補檔，還是重試 API。',
+        autonomy: '具備「觀察 → 思考 → 行動 → 複核」的閉環迴圈（Loop）與工具呼叫權限。',
+        pitfall: '誤區：以為 Agent 越自主越好。自主性越高的系統，成本、延遲與失控風險也越高；沒有設好上限很容易陷入無限迴圈。',
+        whenToUse: '適合需要依環境回饋動態處理例外、跨平台狀態追蹤、或步驟無法事先窮舉的複雜任務。'
+      },
+      {
+        id: 'ffmpeg', label: 'FFmpeg（底層執行引擎）', badge: 'L0 · 確定性工具層',
+        correct: '歷經 26 年驗證的開源多媒體框架與命令列工具，負責執行解碼、編碼、裁切、濾鏡、字幕燒錄與混音。',
+        example: 'ffmpeg -i input.mp4 -vf "crop=ih*9/16:ih,scale=1080:1920" -c:a copy output.mp4',
+        autonomy: '零自主性、100% 確定性。給定相同的輸入與參數，執行一萬次都會得到完全一致的輸出結果。',
+        pitfall: '誤區：以為接了 AI 之後 FFmpeg 就變成「生成式 AI」。FFmpeg 是嚴謹的施工機器，AI 是懂指令的工頭，兩者必須各司其職。',
+        whenToUse: '所有需要精準時間碼裁切、格式轉換、批次壓字幕與穩定輸出的最終環節。'
+      }
+    ];
+
+    const WORKSHOP_DATA = [
+      { stage: '0-15分', task: '受眾與目的簡報', duration: 15, deliver: '一頁創作簡報', color: '#102624' },
+      { stage: '15-40分', task: '腳本 Skill 協作', duration: 25, deliver: '定稿腳本(標示人工修改)', color: '#1a3c39' },
+      { stage: '40-75分', task: '分鏡 Skill 建置', duration: 35, deliver: '分鏡表與可用圖像', color: '#24524e' },
+      { stage: '75-115分', task: 'M17 合成輸出', duration: 40, deliver: '可播放影片初版', color: '#2e6863' },
+      { stage: '115-140分', task: '時間碼診斷修正', duration: 25, deliver: '修正版或修改方案', color: '#65a30d' },
+      { stage: '140-170分', task: '展示與同儕回饋', duration: 30, deliver: '說明剪輯選擇', color: '#84cc16' },
+      { stage: '170-180分', task: '回顧與指標反思', duration: 10, deliver: '簡短課堂反思', color: '#a3e635' }
+    ];
+
+    const CURRICULUM_18_WEEKS = [
+      { week: 1, phase: '基礎奠基', title: '課程問題與 AI 製片全貌', output: '觀眾、目的與初版體驗' },
+      { week: 2, phase: '基礎奠基', title: '影像語言與平台情境', output: '分析一支短影音' },
+      { week: 3, phase: '基礎奠基', title: '受眾洞察與主題選擇', output: '目標觀眾與創作簡報' },
+      { week: 4, phase: '基礎奠基', title: '故事與口語腳本', output: '30-60 秒腳本' },
+      { week: 5, phase: '視覺與剪輯', title: '分鏡、景別與構圖', output: '分鏡表' },
+      { week: 6, phase: '視覺與剪輯', title: '聲音、音樂與字幕', output: '聲畫設計與可讀性檢查' },
+      { week: 7, phase: '視覺與剪輯', title: '手動剪輯與節奏', output: '同素材兩種剪點' },
+      { week: 8, phase: '視覺與剪輯', title: '轉場、連貫與視覺修正', output: '短片修正版' },
+      { week: 9, phase: '視覺與剪輯', title: '期中作品與講評', output: '播放、回饋與反思' },
+      { week: 10, phase: 'AI 與自動化', title: '生成式 AI 的畫面與聲音', output: '素材及來源紀錄' },
+      { week: 11, phase: 'AI 與自動化', title: '腳本與分鏡 Skill 協作', output: '可交接素材包' },
+      { week: 12, phase: 'AI 與自動化', title: 'FFmpeg、M17 與合成實作', output: '影片初版' },
+      { week: 13, phase: 'AI 與自動化', title: '幻覺與剪輯品質檢查', output: '附時間碼的修正紀錄' },
+      { week: 14, phase: 'AI 與自動化', title: '人、Skill 與 Agent 工作流程', output: '流程圖與例外處理' },
+      { week: 15, phase: '專題發表', title: '實際題目與受眾設定', output: '專案提案' },
+      { week: 16, phase: '專題發表', title: '分組製作與互評', output: '作品初版' },
+      { week: 17, phase: '專題發表', title: '觀眾測試與迭代', output: '修正版及修改理由' },
+      { week: 18, phase: '專題發表', title: '作品發表與學習反思', output: '成片、製作紀錄與自評' }
+    ];
+
+    const ASSESSMENT_DATA = [
+      { name: '聲畫與剪輯品質', value: 25, color: '#102624', desc: '節奏、字幕可讀性、音訊與畫面連貫。' },
+      { name: '腳本與分鏡', value: 20, color: '#1e4642', desc: '敘事結構、鏡頭選擇與旁白對應。' },
+      { name: '檢視與修正', value: 20, color: '#2d6a64', desc: '標出問題時間碼、說明修改理由並比較前後。' },
+      { name: '受眾與創作目標', value: 15, color: '#65a30d', desc: '指出對象、需求及希望觀眾理解的事。' },
+      { name: 'AI 協作與素材管理', value: 15, color: '#84cc16', desc: '素材來源、交接、工具使用與問題處理紀錄。' },
+      { name: '反思與表達', value: 5, color: '#bef264', desc: '說明自己的決策與工具限制。' }
+    ];
+
+    const REFERENCES = [
+      { id: 1, title: 'Software in the Public Interest. FFmpeg associated project application (2012)', url: 'https://archives.spi-inc.org/message-id/alpine.DEB.2.00.1205242224220.28668%40castor.opentrend.net' },
+      { id: 2, title: 'FFmpeg. About FFmpeg', url: 'https://ffmpeg.org/about.html' },
+      { id: 3, title: 'FFmpeg. ffprobe documentation', url: 'https://ffmpeg.org/ffprobe.html' },
+      { id: 4, title: 'FFmpeg. Filters documentation', url: 'https://ffmpeg.org/ffmpeg-filters.html' },
+      { id: 5, title: 'Anthropic. Building effective agents (2024)', url: 'https://www.anthropic.com/research/building-effective-agents' },
+      { id: 6, title: 'UNESCO. Guidance for generative AI in education and research (2023)', url: 'https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research' },
+      { id: 7, title: 'UNESCO. AI competency framework for students (2024)', url: 'https://www.unesco.org/en/articles/ai-competency-framework-students' },
+      { id: 8, title: 'Bastani et al. Generative AI without guardrails can harm learning. PNAS (2025)', url: 'https://doi.org/10.1073/pnas.2422633122' },
+      { id: 9, title: 'FFmpeg. License and legal considerations', url: 'https://ffmpeg.org/legal.html' }
+    ];
+
+    // ---------- 狀態 ----------
+    let completedUnits = ['sec-evolution'];
+    let activePhase = '全部';
+    let apiKey = '';
+    let videoUrl = null;
+    let videoName = '';
+    let timecodeLogs = [];
+
+    // ---------- 輔助函式 ----------
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function parseTimecodeToSeconds(tc) {
+      if (!tc) return 0;
+      const parts = tc.split('-')[0].trim().split(':').map(Number);
+      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+        return parts[0] * 60 + parts[1];
+      }
+      return 0;
+    }
+
+    // ---------- 進度清單渲染 ----------
+    function renderProgressList() {
+      document.getElementById('progress-badge').textContent = `${completedUnits.length}/${UNIT_PROGRESS_LIST.length} 已讀`;
+      const container = document.getElementById('unit-progress-list');
+      container.innerHTML = UNIT_PROGRESS_LIST.map(u => {
+        const done = completedUnits.includes(u.id);
+        return `
+          <div onclick="document.getElementById('${u.id}').scrollIntoView({behavior:'smooth'})"
+               class="group flex items-center justify-between gap-3 p-3 rounded-xl bg-[#15312e]/70 hover:bg-[#1b3f3b] border border-[#214743] cursor-pointer transition">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono text-[#d9f99d] font-bold">${u.num}</span>
+                <span class="text-sm font-semibold text-white truncate">${u.title}</span>
+              </div>
+              <p class="text-[11px] text-[#94b8b4] truncate mt-0.5">${u.subtitle}</p>
+            </div>
+            <button onclick="event.stopPropagation(); toggleUnitComplete('${u.id}')"
+                    class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition ${done ? 'bg-[#d9f99d] text-[#102624]' : 'bg-[#234a46] text-[#c5dbd8] hover:bg-[#2d5e59]'}">
+              ${done ? '✓ 完成' : '前往 →'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      UNIT_PROGRESS_LIST.forEach(u => {
+        const btn = document.getElementById(`btn-complete-${u.id}`);
+        if (!btn) return;
+        const done = completedUnits.includes(u.id);
+        btn.className = `self-start md:self-auto px-4 py-2 rounded-full text-xs font-bold border transition ${done ? 'bg-[#d9f99d] border-[#a3e635] text-[#102624]' : 'bg-white border-[#d6d3c4] text-[#3b524f] hover:bg-[#f1efe6]'}`;
+        btn.textContent = done ? '✓ 已完成本單元研讀' : '標記本單元完成';
+      });
+    }
+
+    function toggleUnitComplete(id) {
+      if (completedUnits.includes(id)) {
+        completedUnits = completedUnits.filter(x => x !== id);
+      } else {
+        completedUnits.push(id);
+      }
+      renderProgressList();
+    }
+
+    // ---------- 靜態內容渲染 ----------
+    function renderStaticSections() {
+      // 三代演進矩陣
+      document.getElementById('evolution-matrix-body').innerHTML = EVOLUTION_MATRIX.map(r => `
+        <tr class="${r.highlight ? 'bg-[#f8f7f2]/60' : 'bg-white'}">
+          <td class="py-4 px-5 font-bold text-[#102624]">${r.dimension}</td>
+          <td class="py-4 px-5 text-[#4a6360] text-xs leading-relaxed">${r.gen1}</td>
+          <td class="py-4 px-5 text-[#4a6360] text-xs leading-relaxed">${r.gen2}</td>
+          <td class="py-4 px-5 text-[#102624] font-semibold text-xs leading-relaxed bg-[#d9f99d]/20">${r.gen3}</td>
+        </tr>
+      `).join('');
+
+      // Schema
+      document.getElementById('schema-code-block').textContent = SCHEMA_EXAMPLE;
+
+      // FFmpeg Snippets
+      document.getElementById('ffmpeg-snippets-container').innerHTML = FFMPEG_SNIPPETS.map((s, idx) => `
+        <div class="bg-white rounded-2xl p-5 border border-[#e5e3d8] shadow-sm">
+          <div class="flex items-start justify-between gap-2 mb-1.5">
+            <h3 class="text-sm font-bold text-[#102624]">${s.title}</h3>
+            <button onclick="copySnippet(${idx}, this)" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#f8f7f2] hover:bg-[#d9f99d] text-[11px] font-bold text-[#102624] border border-[#e5e3d8] transition shrink-0">
+              複製
+            </button>
+          </div>
+          <p class="text-xs text-[#4a6360] mb-3">${s.desc}</p>
+          <div class="bg-[#102624] text-[#e0ecea] p-3 rounded-xl text-[11px] font-mono overflow-x-auto whitespace-nowrap">${s.code}</div>
+        </div>
+      `).join('');
+
+      // Quiz
+      document.getElementById('quiz-container').innerHTML = QUIZ_SCENARIOS.map(q => `
+        <div class="p-3.5 rounded-xl bg-[#f8f7f2] border border-[#e5e3d8]">
+          <p class="text-xs font-medium text-[#102624] mb-2">${q.id}. ${q.question}</p>
+          <div class="flex flex-wrap gap-2">
+            ${['FFmpeg', '視覺化剪輯'].map(opt => `
+              <button onclick="answerQuiz(${q.id}, '${opt}', this)" class="quiz-btn-${q.id} px-3 py-1 rounded-lg text-xs font-bold bg-white border border-[#d6d3c4] text-[#2c4744] hover:bg-[#e8ede8] transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <p id="quiz-feedback-${q.id}" class="hidden text-[11px] mt-2 leading-relaxed"></p>
+        </div>
+      `).join('');
+
+      // Role Match
+      document.getElementById('role-buttons-container').innerHTML = ROLE_MATCH_ITEMS.map(item => `
+        <button onclick="selectRole('${item.id}')" id="role-btn-${item.id}" class="w-full text-left px-4 py-3.5 rounded-xl border font-bold text-sm flex items-center justify-between transition bg-[#f8f7f2] text-[#102624] border-[#e5e3d8] hover:border-[#102624]">
+          <span>${item.label}</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 opacity-50"></i>
+        </button>
+      `).join('');
+
+      // Workshop Cards
+      document.getElementById('workshop-cards-container').innerHTML = WORKSHOP_DATA.map(item => `
+        <div class="p-3.5 rounded-2xl bg-[#f8f7f2] border border-[#e5e3d8] flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold text-white" style="background-color:${item.color}">${item.stage}</span>
+              <span class="text-[11px] font-bold text-[#4a6360]">${item.duration} 分鐘</span>
+            </div>
+            <div class="text-sm font-bold text-[#102624] mb-1">${item.task}</div>
+          </div>
+          <div class="text-[11px] text-emerald-800 font-medium pt-1 border-t border-[#e5e3d8]/80">交付：${item.deliver}</div>
+        </div>
+      `).join('');
+
+      // Assessment List & Legend
+      document.getElementById('assessment-legend').innerHTML = ASSESSMENT_DATA.map(item => `
+        <div class="flex items-center gap-1.5 text-[11px] text-[#2c4744]">
+          <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background-color:${item.color}"></span>
+          <span class="truncate">${item.name}</span>
+          <span class="font-bold text-[#102624] ml-auto">${item.value}%</span>
+        </div>
+      `).join('');
+
+      document.getElementById('assessment-list').innerHTML = ASSESSMENT_DATA.map(item => `
+        <div class="flex items-start gap-3 p-3 rounded-xl bg-[#f8f7f2] border border-[#e5e3d8]">
+          <span class="w-11 shrink-0 text-center py-1 rounded-lg text-xs font-extrabold text-white" style="background-color:${item.color === '#bef264' ? '#65a30d' : item.color}">${item.value}%</span>
+          <div>
+            <div class="text-sm font-bold text-[#102624]">${item.name}</div>
+            <p class="text-xs text-[#3b524f] mt-0.5">${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // References
+      document.getElementById('references-container').innerHTML = REFERENCES.map(ref => `
+        <a href="${ref.url}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 p-3 rounded-xl bg-[#f8f7f2] hover:bg-[#e8ede8] border border-[#e5e3d8] transition group">
+          <span class="font-mono font-bold text-[#102624]">[${ref.id}]</span>
+          <span class="text-[#2c4744] group-hover:text-[#102624] leading-relaxed flex-1">${ref.title}</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5 text-[#4a6360] shrink-0 mt-0.5"></i>
+        </a>
+      `).join('');
+    }
+
+    // ---------- 複製指令（含 iframe 備援） ----------
+    async function copySnippet(idx, btn) {
+      const text = FFMPEG_SNIPPETS[idx].code;
+      let copied = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {}
+      }
+      if (!copied) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {}
+      }
+      if (copied) {
+        btn.textContent = '✓ 已複製';
+        setTimeout(() => { btn.textContent = '複製'; }, 1500);
+      }
+    }
+
+    // ---------- 隨堂測驗 ----------
+    function answerQuiz(id, opt, btn) {
+      const q = QUIZ_SCENARIOS.find(x => x.id === id);
+      document.querySelectorAll(`.quiz-btn-${id}`).forEach(b => {
+        b.className = `quiz-btn-${id} px-3 py-1 rounded-lg text-xs font-bold bg-white border border-[#d6d3c4] text-[#2c4744] hover:bg-[#e8ede8] transition`;
+      });
+      const isCorrect = opt === q.answer;
+      btn.className = `quiz-btn-${id} px-3 py-1 rounded-lg text-xs font-bold text-white transition ${isCorrect ? 'bg-emerald-700' : 'bg-rose-600'}`;
+      const fb = document.getElementById(`quiz-feedback-${id}`);
+      fb.classList.remove('hidden');
+      fb.className = `text-[11px] mt-2 leading-relaxed ${isCorrect ? 'text-emerald-800' : 'text-rose-700'}`;
+      fb.textContent = `${isCorrect ? '✓ 正確！' : '✕ 再想想：'} ${q.explanation}`;
+    }
+
+    // ---------- 人機層級 ----------
+    function selectRole(id) {
+      const item = ROLE_MATCH_ITEMS.find(x => x.id === id);
+      ROLE_MATCH_ITEMS.forEach(x => {
+        const b = document.getElementById(`role-btn-${x.id}`);
+        if (x.id === id) {
+          b.className = 'w-full text-left px-4 py-3.5 rounded-xl border font-bold text-sm flex items-center justify-between transition bg-[#102624] text-[#d9f99d] border-[#102624] shadow-md';
+        } else {
+          b.className = 'w-full text-left px-4 py-3.5 rounded-xl border font-bold text-sm flex items-center justify-between transition bg-[#f8f7f2] text-[#102624] border-[#e5e3d8] hover:border-[#102624]';
+        }
+      });
+      document.getElementById('role-detail-container').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-[#102624] text-[#d9f99d] text-xs font-extrabold">${item.badge}</span>
+            <span class="px-3 py-1 rounded-full bg-[#d9f99d] text-[#102624] text-xs font-extrabold">${item.label}</span>
+          </div>
+          <h4 class="text-lg sm:text-xl font-bold text-[#102624] leading-snug">${item.correct}</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-white border border-[#e5e3d8]">
+              <div class="font-bold text-emerald-800 mb-1">🎬 短影音實戰範例</div>
+              <p class="text-[#2c4744] leading-relaxed">${item.example}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-[#e5e3d8]">
+              <div class="font-bold text-[#102624] mb-1">⚙️ 狀態與自主性</div>
+              <p class="text-[#2c4744] leading-relaxed">${item.autonomy}</p>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 text-xs">
+            <div class="font-bold text-amber-900 mb-1">⚠️ 常見誤區與教學提醒</div>
+            <p class="text-amber-950/90 leading-relaxed">${item.pitfall}</p>
+          </div>
+          <div class="text-xs text-[#3b524f] flex items-start gap-2 pt-1">
+            <span class="font-bold text-[#102624] shrink-0">✓ 最佳適用情境：</span>
+            <span>${item.whenToUse}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- 18 週課綱階梯 ----------
+    function renderCurriculum() {
+      const phases = ['全部', '基礎奠基', '視覺與剪輯', 'AI 與自動化', '專題發表'];
+      document.getElementById('phase-filter-buttons').innerHTML = phases.map(p => `
+        <button onclick="setPhase('${p}')" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${activePhase === p ? 'bg-[#102624] text-[#d9f99d]' : 'bg-[#f8f7f2] text-[#3b524f] border border-[#e5e3d8] hover:bg-[#e8ede8]'}">
+          ${p}
+        </button>
+      `).join('');
+
+      const stairs = [
+        { phase: '基礎奠基', step: 'STEP 01', weeks: 'W01–W04', height: 'md:h-[115px]', color: '#2d6a64', goal: '懂觀眾與腳本結構' },
+        { phase: '視覺與剪輯', step: 'STEP 02', weeks: 'W05–W09', height: 'md:h-[150px]', color: '#1e4642', goal: '掌握手動剪點與節奏' },
+        { phase: 'AI 與自動化', step: 'STEP 03', weeks: 'W10–W14', height: 'md:h-[185px]', color: '#102624', goal: 'Skill 規範與 FFmpeg 合成' },
+        { phase: '專題發表', step: 'STEP 04', weeks: 'W15–W18', height: 'md:h-[220px]', color: '#65a30d', goal: '獨立決策與觀眾驗證' }
+      ];
+      document.getElementById('stairs-container').innerHTML = stairs.map((s, idx) => `
+        <button onclick="setPhase('${activePhase === s.phase ? '全部' : s.phase}')"
+                class="w-full text-left p-4 rounded-2xl transition-all flex flex-col justify-between border-2 ${s.height} ${activePhase === s.phase ? 'ring-4 ring-[#d9f99d] border-[#d9f99d] -translate-y-1 shadow-lg' : 'border-transparent hover:-translate-y-1 hover:shadow-md'}"
+                style="background-color:${s.color}">
+          <div class="flex items-center justify-between gap-2 text-white/90">
+            <span class="text-[10px] font-mono font-extrabold tracking-wider px-2 py-0.5 rounded bg-black/20">${s.step} · ${s.weeks}</span>
+            <span class="text-xs font-bold text-[#d9f99d]">${idx < 3 ? '↗' : '★'}</span>
+          </div>
+          <div class="mt-3">
+            <div class="text-base font-black text-white">${s.phase}</div>
+            <div class="text-[11px] text-white/85 mt-0.5">${s.goal}</div>
+          </div>
+        </button>
+      `).join('');
+
+      const list = activePhase === '全部' ? CURRICULUM_18_WEEKS : CURRICULUM_18_WEEKS.filter(w => w.phase === activePhase);
+      document.getElementById('weeks-grid-container').innerHTML = list.map(w => `
+        <div class="p-4 rounded-2xl bg-[#f8f7f2] border border-[#e5e3d8] hover:border-[#102624] transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded bg-[#102624] text-[#d9f99d] text-[11px] font-mono font-bold">WEEK ${String(w.week).padStart(2, '0')}</span>
+            <span class="text-[11px] font-semibold text-[#4a6360]">${w.phase}</span>
+          </div>
+          <h4 class="text-sm font-bold text-[#102624] mb-1">${w.title}</h4>
+          <p class="text-xs text-[#3b524f]">產出：${w.output}</p>
+        </div>
+      `).join('');
+    }
+
+    function setPhase(p) {
+      activePhase = p;
+      renderCurriculum();
+    }
+
+    // ---------- 影片診斷工作台 ----------
+    function renderTimecodeLogs() {
+      document.getElementById('logs-count-title').textContent = `目前檢視清單（${timecodeLogs.length} 筆）`;
+      document.getElementById('btn-export-word').disabled = timecodeLogs.length === 0;
+      const tbody = document.getElementById('timecode-logs-body');
+      if (timecodeLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="py-10 text-center text-[#4a6360]"><div class="font-medium mb-1">目前尚無診斷紀錄</div><div class="text-[11px] opacity-80">${videoUrl ? '請點擊上方「AI 全片自動偵測並加入表格」，或於左側手動新增。' : '請先上傳本地影片，系統將依據影片實際長度進行 AI 偵測與時間碼標記。'}</div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = timecodeLogs.map(log => `
+        <tr class="hover:bg-[#f8f7f2]">
+          <td class="py-3 pr-4 whitespace-nowrap">
+            <button onclick="seekVideo('${log.code}')" class="px-2.5 py-1 rounded-lg bg-[#e8ede8] hover:bg-[#d9f99d] text-[#102624] font-mono font-bold transition">${log.code}</button>
+          </td>
+          <td class="py-3 pr-4 text-[#2c4744]">${log.issue}</td>
+          <td class="py-3 text-emerald-800 font-medium">${log.action}</td>
+        </tr>
+      `).join('');
+    }
+
+    function seekVideo(tc) {
+      const video = document.getElementById('diag-video');
+      if (video && videoUrl) {
+        video.currentTime = parseTimecodeToSeconds(tc);
+        video.play().catch(() => {});
+      }
+    }
+
+    document.getElementById('video-upload-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      videoUrl = URL.createObjectURL(file);
+      videoName = file.name;
+      const video = document.getElementById('diag-video');
+      video.src = videoUrl;
+      document.getElementById('video-filename').textContent = videoName;
+      document.getElementById('upload-btn-text').textContent = '更換影片檔案';
+      document.getElementById('video-empty-state').classList.add('hidden');
+      document.getElementById('video-player-area').classList.remove('hidden');
+      timecodeLogs = [];
+      renderTimecodeLogs();
+    });
+
+    document.getElementById('diag-video').addEventListener('timeupdate', (e) => {
+      document.getElementById('current-time-display').textContent = formatSeconds(e.target.currentTime);
+    });
+
+    document.getElementById('btn-capture-time').addEventListener('click', () => {
+      const video = document.getElementById('diag-video');
+      document.getElementById('input-tc-code').value = formatSeconds(video.currentTime);
+    });
+
+    document.getElementById('timecode-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('input-tc-code').value.trim();
+      const issue = document.getElementById('input-tc-issue').value.trim();
+      const action = document.getElementById('input-tc-action').value.trim() || '待人工觀看後決定修改方案';
+      if (!code || !issue) return;
+      timecodeLogs.push({ id: Date.now(), code, issue, action });
+      document.getElementById('input-tc-code').value = '';
+      document.getElementById('input-tc-issue').value = '';
+      document.getElementById('input-tc-action').value = '';
+      renderTimecodeLogs();
+    });
+
+    // AI 單幀診斷
+    document.getElementById('btn-ai-single').addEventListener('click', async () => {
+      if (!apiKey.trim()) { document.getElementById('key-modal').classList.remove('hidden'); return; }
+      const video = document.getElementById('diag-video');
+      const statusEl = document.getElementById('ai-diag-status');
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = '正在擷取當前影格並交由 AI 導演檢視中...';
+
+      try {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 720 / (video.videoWidth || 720));
+        canvas.width = (video.videoWidth || 640) * scale;
+        canvas.height = (video.videoHeight || 360) * scale;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        const base64Data = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+        const tc = formatSeconds(video.currentTime);
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey.trim())}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: `請檢視這張來自影片時間碼 ${tc} 的截圖，判斷 AI 幻覺、字幕可讀性或構圖問題，以 JSON 回覆 {"issue":"限30字內","action":"限45字內"}` }, { inlineData: { mimeType: 'image/jpeg', data: base64Data } }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        const data = await res.json();
+        const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+        document.getElementById('input-tc-code').value = tc;
+        document.getElementById('input-tc-issue').value = parsed.issue || '';
+        document.getElementById('input-tc-action').value = parsed.action || '';
+        statusEl.textContent = `✓ AI 已完成 ${tc} 影格診斷，並自動填入下方表單！`;
+      } catch (err) {
+        statusEl.textContent = '⚠️ AI 診斷失敗，請確認 API Key 與網路連線。';
+      }
+    });
+
+    // AI 全片自動掃描
+    document.getElementById('btn-ai-autoscan').addEventListener('click', async () => {
+      if (!apiKey.trim()) { document.getElementById('key-modal').classList.remove('hidden'); return; }
+      const video = document.getElementById('diag-video');
+      const statusEl = document.getElementById('ai-diag-status');
+      statusEl.classList.remove('hidden');
+      const duration = video.duration;
+      const sampleCount = 5;
+      const interval = duration / (sampleCount + 1);
+      const originalTime = video.currentTime;
+
+      try {
+        for (let i = 1; i <= sampleCount; i++) {
+          const targetTime = Math.min(duration - 0.1, interval * i);
+          const tc = formatSeconds(targetTime);
+          statusEl.textContent = `AI 正在自動掃描關鍵影格 (${i}/${sampleCount})：${tc}...`;
+          await new Promise(resolve => {
+            const onSeeked = () => { video.removeEventListener('seeked', onSeeked); resolve(); };
+            video.addEventListener('seeked', onSeeked);
+            video.currentTime = targetTime;
+          });
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 640 / (video.videoWidth || 640));
+          canvas.width = (video.videoWidth || 640) * scale;
+          canvas.height = (video.videoHeight || 360) * scale;
+          canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+          const base64Data = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey.trim())}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: `請檢視這張來自影片時間碼 ${tc} 的截圖，判斷最值得提醒的一個問題，以 JSON 回覆 {"issue":"限28字內","action":"限40字內"}` }, { inlineData: { mimeType: 'image/jpeg', data: base64Data } }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          const data = await res.json();
+          const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+          timecodeLogs.push({ id: Date.now() + i, code: tc, issue: parsed.issue, action: parsed.action });
+          renderTimecodeLogs();
+        }
+        statusEl.textContent = `✓ 全片自動掃描完成！已新增 ${sampleCount} 筆診斷紀錄。`;
+      } catch (err) {
+        statusEl.textContent = '⚠️ 自動掃描發生錯誤，請確認 API Key 與網路連線。';
+      } finally {
+        video.currentTime = originalTime;
+      }
+    });
+
+    // 匯出 Word (.doc)
+    document.getElementById('btn-export-word').addEventListener('click', () => {
+      if (timecodeLogs.length === 0) return;
+      const rows = timecodeLogs.map((l, i) => `
+        <tr>
+          <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;">${i + 1}</td>
+          <td style="border:1px solid #cbd5e1;padding:8px;font-family:monospace;font-weight:bold;">${l.code}</td>
+          <td style="border:1px solid #cbd5e1;padding:8px;">${l.issue}</td>
+          <td style="border:1px solid #cbd5e1;padding:8px;color:#065f46;font-weight:bold;">${l.action}</td>
+        </tr>`).join('');
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>診斷清單</title></head><body style="font-family:Microsoft JhengHei,sans-serif;"><h1>AI 短影音品質診斷與修改參考清單</h1><p>影片檔案：${videoName || '未命名影片'}</p><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#0e2321;color:#fff;"><th style="padding:8px;">#</th><th style="padding:8px;">時間碼</th><th style="padding:8px;">發現問題</th><th style="padding:8px;">建議修正方案</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(videoName || '影片').replace(/\.[^/.]+$/, '')}_AI診斷修正清單.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // ---------- API Key Modal & AI 助教 ----------
+    function updateKeyUI() {
+      const btn = document.getElementById('btn-open-key');
+      const txt = document.getElementById('key-status-text');
+      const fabTxt = document.getElementById('fab-status-text');
+      if (apiKey.trim()) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-emerald-50 border-emerald-300 text-emerald-800';
+        txt.textContent = 'API 已就緒';
+        fabTxt.textContent = 'API 已就緒 · 點擊諮詢';
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#fef3c7] border-[#f59e0b]/40 text-[#92400e] hover:bg-[#fde68a]';
+        txt.textContent = '設定 API Key';
+        fabTxt.textContent = '點擊設定 API 並諮詢';
+      }
+    }
+
+    document.getElementById('btn-open-key').onclick = () => document.getElementById('key-modal').classList.remove('hidden');
+    document.getElementById('btn-chat-key').onclick = () => document.getElementById('key-modal').classList.remove('hidden');
+    document.getElementById('btn-close-key').onclick = () => document.getElementById('key-modal').classList.add('hidden');
+    document.getElementById('btn-clear-key').onclick = () => { apiKey = ''; document.getElementById('api-key-input').value = ''; updateKeyUI(); };
+    document.getElementById('btn-save-key').onclick = () => { apiKey = document.getElementById('api-key-input').value.trim(); updateKeyUI(); document.getElementById('key-modal').classList.add('hidden'); };
+
+    const openChat = () => { document.getElementById('chat-window').classList.remove('hidden'); document.getElementById('btn-open-chat-fab').classList.add('hidden'); };
+    document.getElementById('btn-open-chat-top').onclick = openChat;
+    document.getElementById('btn-open-chat-fab').onclick = openChat;
+    document.getElementById('btn-close-chat').onclick = () => { document.getElementById('chat-window').classList.add('hidden'); document.getElementById('btn-open-chat-fab').classList.remove('hidden'); };
+
+    // ---------- Chatbot 字型大中小切換 ----------
+    let currentChatFontClass = 'text-xs';
+    window.setChatFontSize = function(size) {
+      const box = document.getElementById('chat-messages');
+      if (!box) return;
+      const map = { sm: 'text-[11px]', md: 'text-xs', lg: 'text-sm' };
+      currentChatFontClass = map[size] || 'text-xs';
+      box.classList.remove('text-[11px]', 'text-xs', 'text-sm', 'text-base');
+      box.classList.add(currentChatFontClass);
+
+      ['sm', 'md', 'lg'].forEach(k => {
+        const b = document.getElementById(`chat-font-${k}`);
+        if (!b) return;
+        if (k === size) {
+          b.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#d9f99d] text-[#102624] transition';
+        } else {
+          b.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold text-[#c5dbd8] hover:text-white transition';
+        }
+      });
+    };
+
+    // ---------- Chatbot 左上角自由拖曳調整大小 ----------
+    (function initChatResize() {
+      const win = document.getElementById('chat-window');
+      const handle = document.getElementById('chat-resize-handle');
+      if (!win || !handle) return;
+
+      let isResizing = false;
+      let startX = 0, startY = 0, startW = 0, startH = 0;
+
+      const onStart = (clientX, clientY) => {
+        isResizing = true;
+        startX = clientX;
+        startY = clientY;
+        const rect = win.getBoundingClientRect();
+        startW = rect.width;
+        startH = rect.height;
+        document.body.style.userSelect = 'none';
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!isResizing) return;
+        const dx = startX - clientX; // 往左拉寬度變大
+        const dy = startY - clientY; // 往上拉高度變大
+        const maxW = window.innerWidth - 32;
+        const maxH = window.innerHeight - 32;
+        const newW = Math.min(maxW, Math.max(300, startW + dx));
+        const newH = Math.min(maxH, Math.max(360, startH + dy));
+        win.style.width = `${newW}px`;
+        win.style.height = `${newH}px`;
+      };
+
+      const onEnd = () => {
+        if (!isResizing) return;
+        isResizing = false;
+        document.body.style.userSelect = '';
+      };
+
+      handle.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        onStart(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      handle.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (isResizing && e.touches.length === 1) {
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      window.addEventListener('touchend', onEnd);
+    })();
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      if (!apiKey.trim()) { document.getElementById('key-modal').classList.remove('hidden'); return; }
+      const box = document.getElementById('chat-messages');
+      box.innerHTML += `<div class="flex justify-end"><div class="chat-bubble max-w-[85%] px-3.5 py-2.5 rounded-2xl bg-[#102624] text-white rounded-br-sm">${msg}</div></div>`;
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey.trim())}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: `你是 TONY 老師《AI 短影音工業化與教育轉型》白皮書的 AI 助教，請用繁體中文回答：${msg}` }] }] })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '無法取得回應，請確認 API Key。';
+        box.innerHTML += `<div class="flex justify-start"><div class="chat-bubble max-w-[85%] px-3.5 py-2.5 rounded-2xl bg-white text-[#102624] border border-[#e5e3d8] rounded-bl-sm shadow-sm whitespace-pre-wrap">${reply}</div></div>`;
+      } catch (e) {
+        box.innerHTML += `<div class="flex justify-start"><div class="chat-bubble max-w-[85%] px-3.5 py-2.5 rounded-2xl bg-rose-50 text-rose-800 border border-rose-200 rounded-bl-sm">⚠️ 連線失敗，請檢查 API Key。</div></div>`;
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('btn-send-chat').onclick = sendChatMessage;
+    document.getElementById('chat-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChatMessage(); });
+
+    // ---------- Chart.js 初始化 ----------
+    function initCharts() {
+      // 雷達圖
+      new Chart(document.getElementById('radarChart'), {
+        type: 'radar',
+        data: {
+          labels: ['自動化與批次處理', '創作探索與試剪', '規格可重現性', '初學者視覺友善度', '精細節奏微調', '串接 AI/程式腳本'],
+          datasets: [
+            { label: 'FFmpeg / 程式化處理', data: [95, 30, 98, 20, 45, 96], borderColor: '#102624', backgroundColor: 'rgba(16,38,36,0.3)', pointBackgroundColor: '#102624' },
+            { label: '視覺化剪輯軟體', data: [35, 95, 60, 90, 92, 40], borderColor: '#65a30d', backgroundColor: 'rgba(132,204,22,0.3)', pointBackgroundColor: '#65a30d' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { r: { suggestedMin: 0, suggestedMax: 100, ticks: { display: false } } } }
+      });
+
+      // 三小時工作坊長條圖
+      new Chart(document.getElementById('workshopChart'), {
+        type: 'bar',
+        data: {
+          labels: WORKSHOP_DATA.map(w => w.stage),
+          datasets: [{ label: '分鐘', data: WORKSHOP_DATA.map(w => w.duration), backgroundColor: WORKSHOP_DATA.map(w => w.color), borderRadius: 8 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const item = WORKSHOP_DATA[ctx.dataIndex];
+                  return `${item.task}：${item.duration} 分鐘（交付：${item.deliver}）`;
+                }
+              }
+            }
+          },
+          scales: { y: { beginAtZero: true, title: { display: true, text: '分鐘' } } }
+        }
+      });
+
+      // 評量權重環形圖
+      new Chart(document.getElementById('assessmentChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ASSESSMENT_DATA.map(a => a.name),
+          datasets: [{ data: ASSESSMENT_DATA.map(a => a.value), backgroundColor: ASSESSMENT_DATA.map(a => a.color), borderWidth: 2, borderColor: '#ffffff' }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    // ---------- 啟動 ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderProgressList();
+      renderStaticSections();
+      renderCurriculum();
+      renderTimecodeLogs();
+      initCharts();
+      lucide.createIcons();
+    });
+
+    // 顯示/隱藏密碼切換
+    window.togglePasswordVisibility = function(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      btn.innerHTML = isPass
+        ? '<i data-lucide="eye-off" class="w-4 h-4"></i>'
+        : '<i data-lucide="eye" class="w-4 h-4"></i>';
+      if (window.lucide) lucide.createIcons();
+    };
+  </script>
+
+  <!-- ================= Firebase Auth + Firestore RBAC 模組 ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      sendEmailVerification,
+      sendPasswordResetEmail,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      collection,
+      getDocs,
+      increment,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getStorage,
+      ref as storageRef,
+      uploadBytes,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBjSCguPfIhFMEXTOHejTe96NTzyWa0k0s",
+      authDomain: "k58-ai-short-video-transform.firebaseapp.com",
+      projectId: "k58-ai-short-video-transform",
+      storageBucket: "k58-ai-short-video-transform.firebasestorage.app",
+      messagingSenderId: "872244238558",
+      appId: "1:872244238558:web:907d2f0c6b67e757350a4f",
+      measurementId: "G-Q4Y2PNQ44V"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    const SUPER_ADMIN_EMAIL = "mindnodeai@gmail.com";
+
+    // ---------- 6 大章節 AI 語音導讀定義 ----------
+    const SECTION_AUDIO_GUIDES = [
+      {
+        id: "sec-evolution",
+        title: "支柱一：三代製片演進與工具分工",
+        script: "歡迎來到支柱一。本節帶你破除短影音製作的迷思：傳統手動剪輯耗時在重複操作，無規範的 AI 抽卡則無法控制品質與風格。真正的工業化第三代，是用 Skill 規格書驅動 FFmpeg 確定性管線。請搭配下方的雷達圖與情境測驗，理解 FFmpeg 與視覺化剪輯軟體其實是互補而非取代。"
+      },
+      {
+        id: "sec-protocol",
+        title: "支柱二：三 Skill 交接協定與 FFmpeg 實戰",
+        script: "歡迎來到支柱二。這裡是整份白皮書的技術核心。左側展示標準 JSON 交接協定，讓腳本與分鏡輸出結構化欄位；右側提供可直接複製執行的 FFmpeg 配方，包含橫轉直裁切、靜態圖微運鏡與混音字幕。下方也補齊了六十秒短影音的成本算帳與課堂風險備援方案。"
+      },
+      {
+        id: "sec-human-ai",
+        title: "人機協作層級：L0 到 L4 工程邊界",
+        script: "很多人誤以為串了幾個工具就叫 AI Agent。在這個單元中，我們清楚拆解五個層級：FFmpeg 是確定性工具層、Prompt 是單次指令、Skill 是標準協定、Workflow 是固定流程，只有具備動態決策與回饋迴圈的才是 Agent。請逐一點擊左側卡片掌握實戰差異。"
+      },
+      {
+        id: "sec-diagnosis",
+        title: "支柱三：人類導演與時間碼品管工作台",
+        script: "AI 能加速初版製作，但品質驗收永遠屬於人類導演。請在這個工作台直接上傳本地影片，使用一鍵抓取時間碼，或啟用 Gemini AI 進行單幀與全片自動掃描。所有偵測結果都可以點擊跳轉播放，並匯出成 Word 修改清單交給剪輯或生影片軟體修正。"
+      },
+      {
+        id: "sec-curriculum",
+        title: "支柱四：三小時工作坊與 18 週能力階梯",
+        script: "本節將技術轉化為可執行的教學設計。上半部是 180 分鐘工作坊的時間分配與七大交付物；下半部用視覺化階梯呈現 18 週課程的四階段躍遷，從基礎奠基、視覺與剪輯、AI 自動化一路爬升至專題發表。點擊任一階梯即可篩選對應週次。"
+      },
+      {
+        id: "sec-assessment",
+        title: "評量權重、無 AI 盲測與版權檢核",
+        script: "在評量設計上，超過百分之六十五的權重聚焦在人的判斷與修正，而非單純比拼 AI 畫質。下方也提供可以直接印出來用於期中期末的「無 AI 獨立剪點盲測題」，以及發布前必備的倫理與授權檢核表，確保學生真正學會獨立創作。"
+      }
+    ];
+
+    const cloudGuidesMap = {};
+
+    // Base64 PCM16 轉 WAV Blob（相容 Gemini TTS 回傳之 audio/L16）
+    function pcm16Base64ToWavBlob(base64Data, sampleRate = 24000) {
+      const binaryStr = atob(base64Data);
+      const len = binaryStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      const buffer = new ArrayBuffer(44 + bytes.length);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + bytes.length, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, bytes.length, true);
+      new Uint8Array(buffer, 44).set(bytes);
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    function renderAudioGuideBars() {
+      SECTION_AUDIO_GUIDES.forEach((guide) => {
+        const container = document.getElementById(`audio-guide-${guide.id}`);
+        if (!container) return;
+        const saved = cloudGuidesMap[guide.id];
+        container.innerHTML = `
+          <div class="bg-[#0e2321] text-white rounded-2xl p-4 sm:p-5 border border-[#1d3b38] shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-[#1a3c39] border border-[#d9f99d]/40 flex items-center justify-center shrink-0">
+                  <i data-lucide="headphones" class="w-4 h-4 text-[#d9f99d]"></i>
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold text-[#d9f99d]">AI 語音導讀</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full ${saved ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30" : "bg-white/10 text-[#94b8b4]"}">
+                      ${saved ? "✓ 已存雲端，可直接聽取" : "尚未生成雲端語音"}
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-[#c5dbd8] leading-relaxed mt-1">${saved?.script || guide.script}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="window.generateAndSaveAudioGuide('${guide.id}')"
+                        id="btn-gen-audio-${guide.id}"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#d9f99d] text-[#102624] text-xs font-extrabold hover:bg-[#bef264] transition">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>${saved ? "重新生成" : "生成並存雲端"}</span>
+                </button>
+              </div>
+            </div>
+            <div id="audio-status-${guide.id}" class="hidden text-[11px] text-amber-200 mt-2 px-2 py-1 rounded bg-black/30"></div>
+            ${saved?.audioUrl ? `
+              <div class="mt-3 pt-3 border-t border-[#1d3b38]">
+                <audio controls preload="none" src="${saved.audioUrl}" class="w-full h-9 rounded-lg"></audio>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function loadCloudAudioGuides() {
+      try {
+        const snap = await getDocs(collection(db, "section_audio_guides"));
+        snap.forEach((d) => {
+          cloudGuidesMap[d.id] = d.data();
+        });
+      } catch (err) {
+        console.warn("讀取雲端語音導讀清單失敗：", err.message);
+      }
+      renderAudioGuideBars();
+    }
+
+    window.generateAndSaveAudioGuide = async (sectionId) => {
+      const guide = SECTION_AUDIO_GUIDES.find((g) => g.id === sectionId);
+      if (!guide) return;
+
+      const inputVal = (document.getElementById("api-key-input")?.value || "").trim();
+      const userKey = inputVal || (typeof apiKey === "string" ? apiKey.trim() : "");
+      if (!userKey) {
+        document.getElementById("key-modal")?.classList.remove("hidden");
+        return;
+      }
+
+      const btn = document.getElementById(`btn-gen-audio-${sectionId}`);
+      const statusEl = document.getElementById(`audio-status-${sectionId}`);
+      if (btn) btn.disabled = true;
+      if (statusEl) {
+        statusEl.classList.remove("hidden");
+        statusEl.textContent = "正在呼叫 Gemini TTS 生成專業導讀語音...";
+      }
+
+      try {
+        const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(userKey)}`;
+        const response = await fetch(ttsUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `請用專業、沉穩且具啟發性的大學教授語氣朗讀以下導讀內容：${guide.script}` }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: "Charon" }
+                }
+              }
+            }
+          })
+        });
+
+        const result = await response.json();
+        const part = result?.candidates?.[0]?.content?.parts?.[0];
+        const base64Audio = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType || "";
+
+        if (!base64Audio) {
+          throw new Error(result?.error?.message || "未取得語音資料，請確認 API Key 是否支援 TTS 模型");
+        }
+
+        const rateMatch = mimeType.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+        const wavBlob = pcm16Base64ToWavBlob(base64Audio, sampleRate);
+
+        if (statusEl) statusEl.textContent = "語音生成完成，正在上傳至 Firebase Storage 雲端...";
+
+        const fileRef = storageRef(storage, `audio_guides/${sectionId}.wav`);
+        await uploadBytes(fileRef, wavBlob, { contentType: "audio/wav" });
+        const downloadUrl = await getDownloadURL(fileRef);
+
+        const record = {
+          sectionId,
+          title: guide.title,
+          script: guide.script,
+          audioUrl: downloadUrl,
+          updatedAt: new Date().toISOString()
+        };
+        await setDoc(doc(db, "section_audio_guides", sectionId), record);
+        cloudGuidesMap[sectionId] = record;
+
+        renderAudioGuideBars();
+        const updatedStatus = document.getElementById(`audio-status-${sectionId}`);
+        if (updatedStatus) {
+          updatedStatus.classList.remove("hidden");
+          updatedStatus.textContent = "✓ 語音導讀已成功儲存至雲端！下次進來可直接點擊播放。";
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = `⚠️ 生成或上傳失敗：${err.message}`;
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    let cachedUsers = [];
+    let currentUserRole = "user";
+
+    const authGate = document.getElementById("auth-gate");
+    const mainApp = document.getElementById("main-app-content");
+    const authMsg = document.getElementById("auth-message");
+    const btnOpenAdmin = document.getElementById("btn-open-admin");
+
+    function showAuthMessage(text, isSuccess = false) {
+      authMsg.textContent = text;
+      authMsg.classList.remove("hidden");
+      authMsg.className = isSuccess
+        ? "text-xs font-semibold px-3.5 py-2.5 rounded-xl border leading-relaxed bg-emerald-50 text-emerald-800 border-emerald-300"
+        : "text-xs font-semibold px-3.5 py-2.5 rounded-xl border leading-relaxed bg-rose-50 text-rose-700 border-rose-300";
+    }
+
+    // 頁籤切換
+    const tabLogin = document.getElementById("tab-login");
+    const tabReg = document.getElementById("tab-register");
+    const loginForm = document.getElementById("login-form");
+    const regForm = document.getElementById("register-form");
+
+    tabLogin.onclick = () => {
+      loginForm.classList.remove("hidden");
+      regForm.classList.add("hidden");
+      tabLogin.className = "py-3.5 text-[#102624] border-b-2 border-[#102624] bg-white transition";
+      tabReg.className = "py-3.5 text-[#4a6360] hover:text-[#102624] transition";
+      authMsg.classList.add("hidden");
+    };
+
+    tabReg.onclick = () => {
+      regForm.classList.remove("hidden");
+      loginForm.classList.add("hidden");
+      tabReg.className = "py-3.5 text-[#102624] border-b-2 border-[#102624] bg-white transition";
+      tabLogin.className = "py-3.5 text-[#4a6360] hover:text-[#102624] transition";
+      authMsg.classList.add("hidden");
+    };
+
+    // 確保 Firestore 有會員紀錄
+    async function syncUserDoc(user, extra = {}) {
+      const ref = doc(db, "users", user.uid);
+      const snap = await getDoc(ref);
+      const isSuperAdmin = (user.email || "").toLowerCase() === SUPER_ADMIN_EMAIL;
+      const nowIso = new Date().toISOString();
+
+      if (!snap.exists()) {
+        const newData = {
+          uid: user.uid,
+          email: user.email || "",
+          realName: extra.realName || user.displayName || "未填寫姓名",
+          identity: extra.identity || "非學員(一般訪客)",
+          role: isSuperAdmin ? "admin" : "user",
+          isCreator: isSuperAdmin,
+          loginCount: 1,
+          createdAt: nowIso,
+          lastLoginAt: nowIso,
+          loginHistory: [nowIso]
+        };
+        await setDoc(ref, newData);
+        return newData;
+      } else {
+        const existing = snap.data();
+        const updates = {
+          lastLoginAt: nowIso,
+          loginCount: increment(1),
+          loginHistory: arrayUnion(nowIso)
+        };
+        if (isSuperAdmin && existing.role !== "admin") {
+          updates.role = "admin";
+          updates.isCreator = true;
+        }
+        await updateDoc(ref, updates);
+        return { ...existing, role: isSuperAdmin ? "admin" : (existing.role || "user") };
+      }
+    }
+
+    // Email 註冊
+    regForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const identity = document.getElementById("reg-identity").value;
+      const realName = document.getElementById("reg-name").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-password").value;
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await syncUserDoc(cred.user, { realName, identity });
+        await sendEmailVerification(cred.user);
+        await signOut(auth);
+        showAuthMessage("註冊成功！請至信箱點擊驗證連結完成開通（溫馨提醒：確認信有時會跑到「垃圾郵件匣」唷！）。", true);
+        regForm.reset();
+        tabLogin.click();
+        showAuthMessage("註冊成功！請至信箱點擊驗證連結完成開通（溫馨提醒：確認信有時會跑到「垃圾郵件匣」唷！）。", true);
+      } catch (err) {
+        showAuthMessage("註冊失敗：" + err.message, false);
+      }
+    });
+
+    // Email 登入
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        if (!cred.user.emailVerified) {
+          await signOut(auth);
+          showAuthMessage("您的信箱尚未完成驗證！請至信箱點擊驗證信（溫馨提醒：若沒收到請檢查垃圾郵件匣）。", false);
+          return;
+        }
+        authMsg.classList.add("hidden");
+      } catch (err) {
+        showAuthMessage("登入失敗：請檢查信箱與密碼是否正確。", false);
+      }
+    });
+
+    // 忘記密碼
+    document.getElementById("btn-forgot-password").addEventListener("click", async () => {
+      const email = document.getElementById("login-email").value.trim();
+      if (!email) {
+        showAuthMessage("請先在上方輸入您的 Email 信箱，再點擊忘記密碼。", false);
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showAuthMessage("已發送密碼重設信至 " + email + "（溫馨提醒：確認信有時會跑到「垃圾郵件匣」，請記得前往確認唷！）。", true);
+      } catch (err) {
+        showAuthMessage("發送失敗：" + err.message, false);
+      }
+    });
+
+    // Google 登入
+    document.getElementById("btn-google-login").addEventListener("click", async () => {
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        showAuthMessage("Google 登入取消或失敗：" + err.message, false);
+      }
+    });
+
+    // 登出
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    // Auth 狀態監聽
+    onAuthStateChanged(auth, async (user) => {
+      if (user && (user.emailVerified || user.providerData.some(p => p.providerId === "google.com"))) {
+        const data = await syncUserDoc(user);
+        currentUserRole = data.role || "user";
+        authGate.classList.add("hidden");
+        mainApp.classList.remove("hidden");
+        if (currentUserRole === "admin" || (user.email || "").toLowerCase() === SUPER_ADMIN_EMAIL) {
+          btnOpenAdmin.classList.remove("hidden");
+        } else {
+          btnOpenAdmin.classList.add("hidden");
+        }
+        await loadCloudAudioGuides();
+        if (window.lucide) lucide.createIcons();
+      } else {
+        mainApp.classList.add("hidden");
+        authGate.classList.remove("hidden");
+        btnOpenAdmin.classList.add("hidden");
+      }
+    });
+
+    // ================= 管理者後台邏輯 =================
+    const adminModal = document.getElementById("admin-modal");
+    const adminTbody = document.getElementById("admin-users-tbody");
+    const adminStatusMsg = document.getElementById("admin-status-msg");
+
+    function showAdminStatus(text) {
+      adminStatusMsg.textContent = text;
+      adminStatusMsg.classList.remove("hidden");
+      setTimeout(() => adminStatusMsg.classList.add("hidden"), 4000);
+    }
+
+    async function loadAllUsers() {
+      adminTbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-[#4a6360]">正在讀取會員名單...</td></tr>';
+      try {
+        const snap = await getDocs(collection(db, "users"));
+        cachedUsers = [];
+        snap.forEach(d => cachedUsers.push({ id: d.id, ...d.data() }));
+        renderUsersTable();
+      } catch (err) {
+        adminTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-rose-600">讀取失敗：${err.message}</td></tr>`;
+      }
+    }
+
+    function renderUsersTable() {
+      if (cachedUsers.length === 0) {
+        adminTbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-[#4a6360]">目前尚無會員資料</td></tr>';
+        return;
+      }
+      adminTbody.innerHTML = cachedUsers.map(u => {
+        const isCreator = (u.email || "").toLowerCase() === SUPER_ADMIN_EMAIL || u.isCreator;
+        const regTime = u.createdAt ? new Date(u.createdAt).toLocaleString("zh-TW") : "-";
+        return `
+          <tr class="hover:bg-[#f8f7f2]">
+            <td class="py-3 px-4 font-bold text-[#102624]">${u.realName || "-"}</td>
+            <td class="py-3 px-4 font-mono text-[11px]">${u.email || "-"}</td>
+            <td class="py-3 px-4">${u.identity || "-"}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isCreator ? "bg-[#102624] text-[#d9f99d]" : u.role === "admin" ? "bg-emerald-100 text-emerald-800" : "bg-[#e8ede8] text-[#3b524f]"}">
+                ${isCreator ? "系統創作者 (admin)" : u.role || "user"}
+              </span>
+            </td>
+            <td class="py-3 px-4 font-bold">${u.loginCount || 0}</td>
+            <td class="py-3 px-4 text-[11px] text-[#4a6360]">${regTime}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap space-x-1">
+              <button onclick="window.viewUserHistory('${u.id}')" class="px-2 py-1 rounded bg-[#f8f7f2] border border-[#d6d3c4] hover:bg-[#e8ede8] font-bold">紀錄</button>
+              ${isCreator ? '<span class="text-[10px] text-[#4a6360] font-semibold">受保護</span>' : `
+                <button onclick="window.toggleUserRole('${u.id}', '${u.role || "user"}')" class="px-2 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700 font-bold">
+                  ${u.role === "admin" ? "降級" : "升 Admin"}
+                </button>
+                <button onclick="window.removeUserDoc('${u.id}', '${u.email}')" class="px-2 py-1 rounded bg-rose-600 text-white hover:bg-rose-700 font-bold">刪除</button>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.toggleUserRole = async (uid, currentRole) => {
+      const nextRole = currentRole === "admin" ? "user" : "admin";
+      await updateDoc(doc(db, "users", uid), { role: nextRole });
+      showAdminStatus(`已將會員權限更新為 ${nextRole}`);
+      loadAllUsers();
+    };
+
+    window.removeUserDoc = async (uid, email) => {
+      await deleteDoc(doc(db, "users", uid));
+      showAdminStatus(`已刪除會員紀錄：${email}`);
+      loadAllUsers();
+    };
+
+    window.viewUserHistory = (uid) => {
+      const u = cachedUsers.find(x => x.id === uid);
+      if (!u) return;
+      document.getElementById("history-modal-title").textContent = `${u.realName || u.email} 的登入歷史紀錄`;
+      const list = Array.isArray(u.loginHistory) ? u.loginHistory : [];
+      document.getElementById("history-modal-body").innerHTML = list.length
+        ? list.slice().reverse().map((t, i) => `<div class="p-2.5 rounded-lg bg-[#f8f7f2] border border-[#e5e3d8]">#${list.length - i} · ${new Date(t).toLocaleString("zh-TW")}</div>`).join("")
+        : '<div class="text-center text-[#4a6360] py-4">尚無歷史紀錄</div>';
+      document.getElementById("history-modal").classList.remove("hidden");
+    };
+
+    btnOpenAdmin.addEventListener("click", () => {
+      adminModal.classList.remove("hidden");
+      loadAllUsers();
+    });
+    document.getElementById("btn-close-admin").addEventListener("click", () => adminModal.classList.add("hidden"));
+    document.getElementById("btn-refresh-users").addEventListener("click", loadAllUsers);
+
+    // 匯出 CSV (含 BOM \ufeff 防 Excel 亂碼)
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      const header = ["真實姓名", "信箱", "身份", "權限", "登入次數", "註冊時間"];
+      const rows = cachedUsers.map(u => [
+        u.realName || "",
+        u.email || "",
+        u.identity || "",
+        u.role || "user",
+        u.loginCount || 0,
+        u.createdAt ? new Date(u.createdAt).toLocaleString("zh-TW") : ""
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const csv = "\ufeff" + [header.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `TONY_會員名單_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // AI 分析報告匯出 Word (.doc)
+    document.getElementById("btn-generate-ai-report").addEventListener("click", () => {
+      const startVal = document.getElementById("report-start-date").value;
+      const endVal = document.getElementById("report-end-date").value;
+      const start = startVal ? new Date(startVal + "T00:00:00") : new Date("2000-01-01");
+      const end = endVal ? new Date(endVal + "T23:59:59") : new Date("2099-12-31");
+
+      const filtered = cachedUsers.filter(u => {
+        if (!u.createdAt) return false;
+        const d = new Date(u.createdAt);
+        return d >= start && d <= end;
+      });
+      const students = filtered.filter(u => u.identity === "TONY老師學員").length;
+      const visitors = filtered.length - students;
+      const totalLogins = filtered.reduce((acc, u) => acc + (u.loginCount || 0), 0);
+
+      const rowsHtml = filtered.map((u, i) => `
+        <tr>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${i + 1}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${u.realName || "-"}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${u.email || "-"}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${u.identity || "-"}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${u.loginCount || 0}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${u.createdAt ? new Date(u.createdAt).toLocaleString("zh-TW") : "-"}</td>
+        </tr>`).join("");
+
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
+        <head><meta charset="utf-8"><title>AI 會員分析報告</title></head>
+        <body style="font-family:Microsoft JhengHei,sans-serif;color:#102624;">
+          <h1 style="border-bottom:3px solid #d9f99d;padding-bottom:6px;">TONY Studio 會員數據 AI 分析報告</h1>
+          <p><strong>統計區間：</strong>${startVal || "不限"} 至 ${endVal || "不限"}</p>
+          <p><strong>核心摘要：</strong>區間內共新增 <strong>${filtered.length}</strong> 位會員，其中「TONY老師學員」佔 <strong>${students}</strong> 位、「非學員(一般訪客)」佔 <strong>${visitors}</strong> 位，累計總登入次數達 <strong>${totalLogins}</strong> 次。</p>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead><tr style="background:#0e2321;color:#fff;"><th style="padding:6px;">#</th><th style="padding:6px;">姓名</th><th style="padding:6px;">信箱</th><th style="padding:6px;">身份</th><th style="padding:6px;">登入次數</th><th style="padding:6px;">註冊時間</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <p style="font-size:11px;color:#64748b;margin-top:16px;">© 2020 TonyStudio. 本學習平台由 TONY 楊文澤資深AI科技顧問設計. All Rights Reserved.</p>
+        </body></html>`;
+      const blob = new Blob(["\ufeff", html], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `TONY_AI會員分析報告_${startVal || "ALL"}_${endVal || "ALL"}.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showAdminStatus("已產出並下載 AI 會員分析報告 (.doc)！");
+    });
+  </script>
+</body>
+</html>
